@@ -86,7 +86,7 @@ u32 s_zm_prev_stick_frame = 0;  // g_Counter's timer at that call
 s16 zm_magne_stick_angle(daPy_lk_c* b, s16 angle) {
   // TP: !checkInputOnR() - last frame's stick; a frame without this call
   // (event, demo, pause: TP zeroes mMoveValue there) counts as no stick
-  const u32 now = u32(::g_Counter.mTimer);
+  const u32 now = static_cast<u32>(::g_Counter.mTimer);
   const bool prev_on =
       now - s_zm_prev_stick_frame == 1 && s_zm_prev_stick > 0.05f;
   s_zm_prev_stick = b->mStickDistance;
@@ -109,7 +109,7 @@ s16 zm_magne_stick_angle(daPy_lk_c* b, s16 angle) {
   }
   if ((s_zm_stick_mode == 1 && (tilt > 0x6000 || tilt == -0x8000)) ||
       (s_zm_stick_mode == 2 && tilt != -0x8000 && tilt < 0x4000)) {
-    return s16(a->getMagneBootsLocalAngleY(angle, 0) + 0x8000);
+    return static_cast<s16>(a->getMagneBootsLocalAngleY(angle, 0) + 0x8000);
   }
   return a->getMagneBootsLocalAngleY(angle, s_zm_stick_mode);
 }
@@ -122,7 +122,7 @@ f32 zm_magne_edge_speed(daPy_lk_c* b, f32 speed) {
   if (!s_zm_edge || !s_zm_magne) {
     return speed;
   }
-  const s16 d = s16(b->current.angle.y - s_zm_edge_angle);
+  const s16 d = static_cast<s16>(b->current.angle.y - s_zm_edge_angle);
   const int ad = abs(d);
   if (ad >= 0x4000) {
     return speed;
@@ -243,8 +243,10 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
     // TP MoveBgCrrPos on a magnet (d_a_alink.cpp:17890): upside down (a
     // ceiling) the magnet's turn is his mirrored
     if (a->field_0x3114 > 0x6000 || a->field_0x3114 == -0x8000) {
-      b->shape_angle.y = s16(shape_y - s16(b->shape_angle.y - shape_y));
-      b->current.angle.y = s16(angle_y - s16(b->current.angle.y - angle_y));
+      b->shape_angle.y = static_cast<s16>(
+          shape_y - static_cast<s16>(b->shape_angle.y - shape_y));
+      b->current.angle.y = static_cast<s16>(
+          angle_y - static_cast<s16>(b->current.angle.y - angle_y));
     }
     b->current.pos += from0 - before;
   }
@@ -306,7 +308,7 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
           ::daTagMagne_c::checkMagnetCode(a->mLinkLinChk)) {
         s_zm_edge = false;
         ::zm::Dev("magnet: edge - magnet ahead again (heading {:#x})",
-                  u16(b->current.angle.y));
+                  static_cast<u16>(b->current.angle.y));
       } else {
         b->mNormalSpeed = 0.0f;
         b->speedF = 0.0f;
@@ -344,7 +346,7 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
     if (!s_zm_edge) {
       ::zm::Dev(
           "magnet: edge - stopped at ({:.0f}, {:.0f}, {:.0f}) heading {:#x}",
-          from0.x, from0.y, from0.z, u16(b->current.angle.y));
+          from0.x, from0.y, from0.z, static_cast<u16>(b->current.angle.y));
     }
     const s16 edge_angle = b->current.angle.y;
     b->current.pos = from0;
@@ -367,7 +369,7 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
     ::zm::Dev(
         "magnet: line ({:.0f},{:.0f},{:.0f}) -> ({:.0f},{:.0f},{:.0f}) up ({:.2f},{:.2f},{:.2f}) start ({:.0f},{:.0f},{:.0f}) hit {} proc {}",
         s.x, s.y, s.z, e.x, e.y, e.z, top.x, top.y, top.z, start.x, start.y,
-        start.z, int(any), int(b->mCurProc));
+        start.z, static_cast<int>(any), static_cast<int>(b->mCurProc));
     ZmMagneOff(b, "no magnet under him");
     return FALSE;
   }

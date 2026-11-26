@@ -83,7 +83,7 @@ const ParryTune kTune = [] {
 // The parry move's own frames: from A (BtJump / BtRoll / BtVerticalJump)
 // through its cut, until he lands
 bool ZmParryMove(const daPy_lk_c* b) {
-  const int p = int(b->mCurProc);
+  const int p = static_cast<int>(b->mCurProc);
   return p == daPy_lk_c::daPyProc_BT_JUMP_e ||
          p == daPy_lk_c::daPyProc_BT_JUMP_CUT_e ||
          p == daPy_lk_c::daPyProc_BT_ROLL_e ||
@@ -96,12 +96,12 @@ bool ZmParryMove(const daPy_lk_c* b) {
 // The chance shows this frame or the last (tp_parry.cpp: TP's "Chance" label
 // reads "Parry" then)
 bool ZmParryChanceShown() {
-  return u32(g_Counter.mCounter0) - s_parry_shown_at <= 1;
+  return static_cast<u32>(g_Counter.mCounter0) - s_parry_shown_at <= 1;
 }
 
 void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
   const ::zm::ParryWindow& w = ::zm::TpParryWindow(enemy);
-  const u32 now = u32(g_Counter.mCounter0);
+  const u32 now = static_cast<u32>(g_Counter.mCounter0);
   const bool fresh = now - s_parry_shown_at > 1;
   s_parry_shown_at = now;
   // TP's A label for it, emphasised (as TP Link's Finish / Helm Splitter)
@@ -112,9 +112,11 @@ void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
     if (s_parry_trace) {
       ::zm::Dev(
           "parry: chance ON vs {} ({}) type {} frame {:.1f} [{:.0f},{:.0f}) dist {:.0f} reach {:.0f} | A label {:#x}, SE {:#x}",
-          w.what, int(::fopAcM_GetID(enemy)), int(w.type), w.now, w.start,
-          w.end, ::fopAcM_searchActorDistanceXZ(b, enemy), w.max_dis,
-          int(ZmTpButtonStatus(dActStts_PARRY_e)), u32(JA_SE_SP_ATTACK_ON));
+          w.what, static_cast<int>(::fopAcM_GetID(enemy)),
+          static_cast<int>(w.type), w.now, w.start, w.end,
+          ::fopAcM_searchActorDistanceXZ(b, enemy), w.max_dis,
+          static_cast<int>(ZmTpButtonStatus(dActStts_PARRY_e)),
+          static_cast<u32>(JA_SE_SP_ATTACK_ON));
     }
   }
   // Lab: press A for the script, N frames after the chance can be taken (start
@@ -125,7 +127,7 @@ void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
   }();
   // (only attacks whose name has this)
   static const char* s_auto_row = std::getenv("ZM_DEV_PARRYAUTOROW");
-  if (kAuto >= 0 && w.now >= w.start + f32(kAuto) &&
+  if (kAuto >= 0 && w.now >= w.start + static_cast<f32>(kAuto) &&
       (s_auto_row == nullptr || std::strstr(w.what, s_auto_row) != nullptr)) {
     b->mItemTrigger |= daPy_lk_c::BTN_A;
     if (s_parry_trace) {
@@ -156,7 +158,7 @@ void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
     const cXyz enemy_pos = ZmParryBody(enemy);
     const f32 l = ZmXz(b->current.pos, enemy_pos) + s_parry_body_r;
     const auto blocked = [&](bool left) {
-      const s16 y = s16(s_parry_dir + (left ? 0x4000 : -0x4000));
+      const s16 y = static_cast<s16>(s_parry_dir + (left ? 0x4000 : -0x4000));
       cXyz from(b->current.pos.x + 0.5f * l * cM_ssin(s_parry_dir),
                 b->current.pos.y + 60.0f,
                 b->current.pos.z + 0.5f * l * cM_scos(s_parry_dir));
@@ -179,8 +181,8 @@ void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
       : w.type == 2 ? "roll around (BtRoll)"
       : w.type == 3 ? "hop (BtVerticalJump)"
                     : "?",
-      w.what, int(::fopAcM_GetID(enemy)), w.now, w.start, w.end, w.height,
-      w.body_r, int(b->mCurProc));
+      w.what, static_cast<int>(::fopAcM_GetID(enemy)), w.now, w.start, w.end,
+      w.height, w.body_r, static_cast<int>(b->mCurProc));
 }
 
 namespace {
@@ -222,17 +224,18 @@ void ZmParryTrackRoll(daPy_lk_c* b, const cXyz& enemy_pos) {
     const char* v = std::getenv("ZM_DEV_PARRYROLLN");
     return v ? std::atoi(v) : 1;
   }();
-  const int n =
-      fc.getRate() < 0.01f
-          ? 1
-          : int(std::ceil((f32(fc.getEnd()) - fc.getFrame()) / fc.getRate())) +
-                kExtra;
+  const int n = fc.getRate() < 0.01f
+                    ? 1
+                    : static_cast<int>(std::ceil(
+                          (static_cast<f32>(fc.getEnd()) - fc.getFrame()) /
+                          fc.getRate())) +
+                          kExtra;
   s16 v = b->mProcVar2.m34D4;
   for (int i = 0; i < n; ++i) {
     cLib_addCalcAngleS(&v, 0, hio.field_0x4, hio.field_0x0, hio.field_0x2);
   }
   // the turn still to come (signed as WW's)
-  const int phi = int(b->mProcVar2.m34D4) - int(v);
+  const int phi = static_cast<int>(b->mProcVar2.m34D4) - static_cast<int>(v);
   const cXyz link_pos = b->current.pos;
   const f32 reach = s_parry_body_r;
   const cXyz target(enemy_pos.x + reach * cM_ssin(s_parry_dir), link_pos.y,
@@ -243,23 +246,27 @@ void ZmParryTrackRoll(daPy_lk_c* b, const cXyz& enemy_pos) {
   if (s_parry_trace) {
     ::zm::Dev(
         "parry track: roll {} anim {:.1f}/{} turn left {:.0f} deg in {} -> behind it {:.0f} away, it is {:.0f} away",
-        s_parry_track_n, fc.getFrame(), int(fc.getEnd()),
-        f32(phi) * (180.0f / 32768.0f), n, dist, ZmXz(link_pos, enemy_pos));
+        s_parry_track_n, fc.getFrame(), static_cast<int>(fc.getEnd()),
+        static_cast<f32>(phi) * (180.0f / 32768.0f), n, dist,
+        ZmXz(link_pos, enemy_pos));
   }
   // (its last step: the cut keeps him in reach)
   if (std::abs(phi) < 0x80 || dist < 1.0f) {
     return;
   }
-  const f32 half = f32(std::abs(phi)) * (3.14159265f / 32768.0f) * 0.5f;
+  const f32 half =
+      static_cast<f32>(std::abs(phi)) * (3.14159265f / 32768.0f) * 0.5f;
   const f32 r = dist / (2.0f * std::sin(half));
   const f32 h = r * std::cos(half);
   const f32 mx = 0.5f * (link_pos.x + target.x),
             mz = 0.5f * (link_pos.z + target.z), nx = -dz / dist,
             nz = dx / dist;
   for (int sgn = 1; sgn >= -1; sgn -= 2) {
-    const f32 cx = mx + f32(sgn) * h * nx, cz = mz + f32(sgn) * h * nz;
+    const f32 cx = mx + static_cast<f32>(sgn) * h * nx,
+              cz = mz + static_cast<f32>(sgn) * h * nz;
     const s16 a0 = cM_atan2s(link_pos.x - cx, link_pos.z - cz);
-    const s16 d = s16(cM_atan2s(target.x - cx, target.z - cz) - a0);
+    const s16 d =
+        static_cast<s16>(cM_atan2s(target.x - cx, target.z - cz) - a0);
     if ((d > 0) == (phi > 0) || sgn == -1) {
       b->m35A0 = r;
       b->mProcVar3.m34D6 = a0;
@@ -280,7 +287,7 @@ void ZmParryTrackJump(daPy_lk_c* b, const cXyz& enemy_pos) {
   if (g <= 0.0f || b->speed.y < g) {
     return;  // the cut starts this frame
   }
-  const int k = int((b->speed.y - g) / g) + 1;  // moves before it
+  const int k = static_cast<int>((b->speed.y - g) / g) + 1;  // moves before it
   const cXyz link_pos = b->current.pos;
   const cXyz aim = ZmJumpAim(enemy_pos);
   const f32 d = ZmXz(link_pos, aim);
@@ -288,7 +295,7 @@ void ZmParryTrackJump(daPy_lk_c* b, const cXyz& enemy_pos) {
     b->current.angle.y = b->shape_angle.y = cLib_targetAngleY(&link_pos, &aim);
   }
   const f32 old = b->mNormalSpeed;
-  b->mNormalSpeed = d / f32(k);
+  b->mNormalSpeed = d / static_cast<f32>(k);
   ++s_parry_track_n;
   if (s_parry_trace) {
     ::zm::Dev(
@@ -318,7 +325,7 @@ void zm_parry_track(daPy_lk_c* b) {
   }
   const cXyz enemy_pos = ZmParryBody(e);
   const cXyz link_pos = b->current.pos;
-  switch (int(b->mCurProc)) {
+  switch (static_cast<int>(b->mCurProc)) {
     case daPy_lk_c::daPyProc_BT_ROLL_e: ZmParryTrackRoll(b, enemy_pos); break;
     case daPy_lk_c::daPyProc_BT_JUMP_e: ZmParryTrackJump(b, enemy_pos); break;
     case daPy_lk_c::daPyProc_BT_ROLL_CUT_e: {
@@ -403,12 +410,13 @@ void zm_parry_cut_aim(daPy_lk_c* b) {
   const cXyz enemy_pos = ZmParryBody(e);
   const s16 to = cLib_targetAngleY(&b->current.pos, &enemy_pos);
   const f32 d = ZmXz(b->current.pos, enemy_pos);
-  const f32 off = f32(s16(to - b->shape_angle.y)) * (180.0f / 32768.0f);
+  const f32 off = static_cast<f32>(static_cast<s16>(to - b->shape_angle.y)) *
+                  (180.0f / 32768.0f);
   if (b->mCurProc == daPy_lk_c::daPyProc_BT_ROLL_CUT_e) {
     b->m370C = enemy_pos;
     b->shape_angle.y = to;
     // (WW: sideways, the way he rolled)
-    b->current.angle.y = s16(to + b->mProcVar6.m3570 * 0x4000);
+    b->current.angle.y = static_cast<s16>(to + b->mProcVar6.m3570 * 0x4000);
   } else if (d > 30.0f) {
     b->shape_angle.y = b->current.angle.y = to;
   }
@@ -529,9 +537,10 @@ void ZmParryCamTrace(daPy_lk_c* b, u8 start) {
   const f32 mh = h_ok ? 1.0f - std::max(std::fabs(hx), std::fabs(hy)) : -1.0f;
   const f32 mf = f_ok ? 1.0f - std::max(std::fabs(fx), std::fabs(fy)) : -1.0f;
   const f32 margin = std::min(mh, mf);
-  const f32 yaw = f32(cM_atan2s(v->lookat.eye.x - v->lookat.center.x,
-                                v->lookat.eye.z - v->lookat.center.z)) *
-                  (180.0f / 32768.0f);
+  const f32 yaw =
+      static_cast<f32>(cM_atan2s(v->lookat.eye.x - v->lookat.center.x,
+                                 v->lookat.eye.z - v->lookat.center.z)) *
+      (180.0f / 32768.0f);
   f32 dyaw = 0.0f;
   if (s_ct.has_yaw) {
     dyaw = yaw - s_ct.last_yaw;
@@ -564,24 +573,24 @@ void ZmParryCamTrace(daPy_lk_c* b, u8 start) {
   if (b->mpCLModel != nullptr) {
     MtxP mc = b->mpCLModel->getAnmMtx(1), mk = b->mpCLModel->getAnmMtx(4);
     const f32 k = 180.0f / 32768.0f;
-    jc0 = f32(cM_atan2s(mc[0][0], mc[2][0])) * k;
-    jc2 = f32(cM_atan2s(mc[0][2], mc[2][2])) * k;
-    jk0 = f32(cM_atan2s(mk[0][0], mk[2][0])) * k;
-    jk2 = f32(cM_atan2s(mk[0][2], mk[2][2])) * k;
+    jc0 = static_cast<f32>(cM_atan2s(mc[0][0], mc[2][0])) * k;
+    jc2 = static_cast<f32>(cM_atan2s(mc[0][2], mc[2][2])) * k;
+    jk0 = static_cast<f32>(cM_atan2s(mk[0][0], mk[2][0])) * k;
+    jk2 = static_cast<f32>(cM_atan2s(mk[0][2], mk[2][2])) * k;
   }
   if (const ::fopAc_ac_c* e = ZmParryEnemy()) {
     const cXyz enemy_pos = ZmParryBody(e);
-    to_e = f32(cLib_targetAngleY(&b->current.pos, &enemy_pos)) *
+    to_e = static_cast<f32>(cLib_targetAngleY(&b->current.pos, &enemy_pos)) *
            (180.0f / 32768.0f);
   }
   ::zm::Dev(
       "parrycam: {} {} proc {:#x} head ({:.2f},{:.2f}) feet ({:.2f},{:.2f}) margin {:.2f} yaw {:.1f} d {:.1f} cam {} lock {} | "
       "face {:.1f} ctrj {:.1f},{:.1f} chestj {:.1f},{:.1f} toE {:.1f} anim {:.1f}",
       s_ct.on ? (moving ? "move" : "after") : "lock", s_ct.on ? s_ct.frame : 0,
-      int(b->mCurProc), hx, hy, fx, fy, margin, yaw, dyaw,
-      ::zm::WwLockonParryMode(), int(locked),
-      f32(b->shape_angle.y) * (180.0f / 32768.0f), jc0, jc2, jk0, jk2, to_e,
-      b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getFrame());
+      static_cast<int>(b->mCurProc), hx, hy, fx, fy, margin, yaw, dyaw,
+      ::zm::WwLockonParryMode(), static_cast<int>(locked),
+      static_cast<f32>(b->shape_angle.y) * (180.0f / 32768.0f), jc0, jc2, jk0,
+      jk2, to_e, b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getFrame());
   if (s_ct.on) {
     ++s_ct.frame;
     // 1.5 s after the landing
@@ -605,7 +614,8 @@ void ZmParryGuard(daPy_lk_c* b) {
         s_parry_contact = true;
         if (s_parry_trace) {
           ::zm::Dev("parry: cut touched {} ({}) in proc {:#x}", s_parry_what,
-                    int(s_parry_target), int(b->mCurProc));
+                    static_cast<int>(s_parry_target),
+                    static_cast<int>(b->mCurProc));
         }
       }
     }
@@ -618,8 +628,9 @@ void ZmParryGuard(daPy_lk_c* b) {
   if (s_result_in >= 0 && s_result_in-- == 0 && s_parry_trace) {
     const ::fopAc_ac_c* e = ::fopAcM_SearchByID(s_result_id);
     ::zm::Dev("parry result: vs {} ({}): contact {}, health {} -> {}",
-              s_parry_what, int(s_result_id), s_parry_contact ? "YES" : "no",
-              s_parry_health0, e != nullptr ? int(e->health) : -1);
+              s_parry_what, static_cast<int>(s_result_id),
+              s_parry_contact ? "YES" : "no", s_parry_health0,
+              e != nullptr ? static_cast<int>(e->health) : -1);
   }
   // (all through the move, his body's hit or not: Aeralfos threw him on a
   // blade's hit that his body never saw)
@@ -638,8 +649,8 @@ void ZmParryGuard(daPy_lk_c* b) {
     ::dCcD_GObjInf* at = b->mCyl.GetTgHitGObj();
     ::zm::Dev(
         "parry: hit by the parried enemy ({}) ignored in proc {:#x} (atp {}), its attack collider told no hit",
-        int(s_parry_target), int(b->mCurProc),
-        int(at != nullptr ? at->GetAtAtp() : -1));
+        static_cast<int>(s_parry_target), static_cast<int>(b->mCurProc),
+        static_cast<int>(at != nullptr ? at->GetAtAtp() : -1));
     // nor a hit on its side (the Dynalfos' spin starts its follow-up off a hit:
     // d_a_e_mf.cpp:1473-1475); TP's actors read their attack collider's hit in
     // their next execute, after Link's
@@ -662,13 +673,13 @@ void ZmParryLab(const ::fopAc_ac_c* link, daPy_lk_c* b) {
     return;
   }
   static bool s_on = false;
-  const bool on = u32(g_Counter.mCounter0) - s_parry_shown_at <= 1;
+  const bool on = static_cast<u32>(g_Counter.mCounter0) - s_parry_shown_at <= 1;
   if (s_on && !on) {
     ::zm::Dev("parry: chance off");
   }
   s_on = on;
   static int s_proc = -1;
-  const int p = int(b->mCurProc);
+  const int p = static_cast<int>(b->mCurProc);
   if (p != s_proc &&
       ((p >= daPy_lk_c::daPyProc_BT_JUMP_e &&
         p <= daPy_lk_c::daPyProc_BT_VERTICAL_JUMP_LAND_e) ||
@@ -677,8 +688,9 @@ void ZmParryLab(const ::fopAc_ac_c* link, daPy_lk_c* b) {
     ::zm::Dev(
         "parry: proc {:#x} -> {:#x} pos ({:.0f},{:.0f},{:.0f}) at atp {} type {:#x} hit {}",
         s_proc, p, b->current.pos.x, b->current.pos.y, b->current.pos.z,
-        int(b->mAtCps[0].GetAtAtp()), u32(b->mAtCps[0].GetAtType()),
-        int(b->mAtCps[0].ChkAtHit() != 0));
+        static_cast<int>(b->mAtCps[0].GetAtAtp()),
+        static_cast<u32>(b->mAtCps[0].GetAtType()),
+        static_cast<int>(b->mAtCps[0].ChkAtHit() != 0));
   }
   s_proc = p;
 }
@@ -711,7 +723,7 @@ void ZmRestartLab(::daAlink_c* a) {
     ::dComIfGp_setNextStage(::dComIfGp_getStartStageName(),
                             ::dComIfGp_getStartStagePoint(),
                             ::dComIfGp_roomControl_getStayNo(),
-                            s8(::dComIfG_play_c::getLayerNo(0)));
+                            static_cast<s8>(::dComIfG_play_c::getLayerNo(0)));
   } else {
     ::dStage_restartRoom(::daPy_py_c::setParamData(
                              ::dComIfGs_getRestartRoomNo(), s_mode, 0xC9, 0),

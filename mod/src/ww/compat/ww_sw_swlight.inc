@@ -44,24 +44,25 @@ void WwLabSwlight(daAlink_c* alink, daPy_lk_c* b) {
       cXyz pos(alink->current.pos.x + 250.0f * cM_ssin(yaw),
                alink->current.pos.y,
                alink->current.pos.z + 250.0f * cM_scos(yaw));
-      csXyz ang(0xFF, s16(yaw + 0x8000), 0);  // angle x = event 0xFF (none)
+      // angle x = event 0xFF (none)
+      csXyz ang(0xFF, static_cast<s16>(yaw + 0x8000), 0);
       const fpc_ProcID id =
           ::fopAcM_create(fpcNm_Obj_SwLight_e, 0xFFFF007Eu, &pos,
                           fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
       ::zm::Dev(
           "lab: light switch spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
-          int(id), pos.x, pos.y, pos.z);
+          static_cast<int>(id), pos.x, pos.y, pos.z);
     }
     if (kDevSwIceOn) {
       cXyz pos(alink->current.pos.x + 350.0f * cM_ssin(yaw),
                alink->current.pos.y,
                alink->current.pos.z + 350.0f * cM_scos(yaw));
-      csXyz ang(0, s16(yaw + 0x8000), 0);
+      csXyz ang(0, static_cast<s16>(yaw + 0x8000), 0);
       s_ice_id = ::fopAcM_create(fpcNm_Obj_Lv5SwIce_e, 0xFFFFFF7Du, &pos,
                                  fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
       ::zm::Dev(
           "lab: ice switch spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
-          int(s_ice_id), pos.x, pos.y, pos.z);
+          static_cast<int>(s_ice_id), pos.x, pos.y, pos.z);
     }
     return;
   }
@@ -77,25 +78,26 @@ void WwLabSwlight(daAlink_c* alink, daPy_lk_c* b) {
           }
           daObjSwLight_c* sw = static_cast<daObjSwLight_c*>(a);
           const bool on = ::fopAcM_isSwitch(sw, sw->getSwbit());
-          const u32 st = u32(sw->field_0xae0) | (u32(sw->field_0xae6) << 8) |
-                         (u32(on) << 16) | 0x1000000u;
+          const u32 st = static_cast<u32>(sw->field_0xae0) |
+                         (static_cast<u32>(sw->field_0xae6) << 8) |
+                         (static_cast<u32>(on) << 16) | 0x1000000u;
           if (st != s_state[s_n]) {
             auto hit_info = [](dCcD_Sph& s) -> u32 {
               if (!s.ChkTgHit()) {
                 return 0;
               }
               dCcD_GObjInf* g = s.GetTgHitGObj();
-              return g ? (u32(g->GetAtType()) & 0xFFFFFF) |
-                             (u32(g->GetAtMtrl()) << 24)
+              return g ? (static_cast<u32>(g->GetAtType()) & 0xFFFFFF) |
+                             (static_cast<u32>(g->GetAtMtrl()) << 24)
                        : 1u;
             };
             ::zm::Dev(
                 "swlight: {} (swbit {:#x}) mode {} hit bits {} switch {} (tg0 {:#x} tg1 {:#x}) at "
                 "({:.0f}, {:.0f}, {:.0f}) dist {:.0f}",
-                s_n, sw->getSwbit(), int(sw->field_0xae0), int(sw->field_0xae6),
-                on ? "ON" : "off", hit_info(sw->mTgSph[0]),
-                hit_info(sw->mTgSph[1]), sw->current.pos.x, sw->current.pos.y,
-                sw->current.pos.z,
+                s_n, sw->getSwbit(), static_cast<int>(sw->field_0xae0),
+                static_cast<int>(sw->field_0xae6), on ? "ON" : "off",
+                hit_info(sw->mTgSph[0]), hit_info(sw->mTgSph[1]),
+                sw->current.pos.x, sw->current.pos.y, sw->current.pos.z,
                 sw->current.pos.abs(
                     ::daAlink_getAlinkActorClass()->current.pos));
             s_state[s_n] = st;
@@ -121,8 +123,9 @@ void WwLabSwlight(daAlink_c* alink, daPy_lk_c* b) {
     if (ice->mCcCyl.ChkTgHit()) {
       dCcD_GObjInf* g = ice->mCcCyl.GetTgHitGObj();
       ::zm::Dev("swice: hit by type {:#x} atp {} (chips left {}, mode {})",
-                g ? u32(g->GetAtType()) : 0u, g ? int(g->GetAtAtp()) : -1,
-                int(ice->mHitcount), int(ice->mMode));
+                g ? static_cast<u32>(g->GetAtType()) : 0u,
+                g ? static_cast<int>(g->GetAtAtp()) : -1,
+                static_cast<int>(ice->mHitcount), static_cast<int>(ice->mMode));
     }
     // dev: the ice's walls he touches (TP freezes on att0 8 + arg 0x60)
     for (int i = 0; i < 3; ++i) {
@@ -133,7 +136,7 @@ void WwLabSwlight(daAlink_c* alink, daPy_lk_c* b) {
                         ::dKy_pol_argument_get(&b->mAcchCir[i]);
         if (key != s_wall_key) {
           ::zm::Dev("swice: wall {} att0 {} pol arg {:#x} proc {}", i, key >> 8,
-                    key & 0xFF, int(b->mCurProc));
+                    key & 0xFF, static_cast<int>(b->mCurProc));
         }
         s_wall_key = key;
       }
@@ -160,9 +163,9 @@ void WwLabSwlight(daAlink_c* alink, daPy_lk_c* b) {
         s_ymax = -1.0e9f;
       }
     }
-    if (int(ice->mHitcount) != s_hits) {
-      ::zm::Dev("swice: chips left {} mode {}", int(ice->mHitcount),
-                int(ice->mMode));
+    if (static_cast<int>(ice->mHitcount) != s_hits) {
+      ::zm::Dev("swice: chips left {} mode {}",
+                static_cast<int>(ice->mHitcount), static_cast<int>(ice->mMode));
       s_hits = ice->mHitcount;
     }
   }

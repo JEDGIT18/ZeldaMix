@@ -70,7 +70,7 @@ u8& LsSaveByte() {
 // (TP mode); while WW Link plays it is whatever TP's code left (a get-off proc
 // stays after Epona), so then only the keeps and ride flags count.
 bool LsTpBusy(daAlink_c* a, const char** why, bool procs) {
-  const int proc = procs ? int(a->mProcID) : -1;
+  const int proc = procs ? static_cast<int>(a->mProcID) : -1;
   if (a->checkHorseRide() || a->checkBoarRide() ||
       a->mRideAcKeep.getActor() != nullptr ||
       (proc >= daAlink_c::PROC_HORSE_RIDE &&
@@ -196,8 +196,8 @@ void LsToTp(daAlink_c* a) {
   ::zm::Dev(
       "link switch: WW -> TP at ({:.0f}, {:.0f}, {:.0f}) yaw {:#x} life {} sword {} boots {} (swap {})",
       a->current.pos.x, a->current.pos.y, a->current.pos.z,
-      u16(a->shape_angle.y), int(dComIfGs_getLife()), int(sword), int(boots),
-      ++g_ls_swaps);
+      static_cast<u16>(a->shape_angle.y), static_cast<int>(dComIfGs_getLife()),
+      static_cast<int>(sword), static_cast<int>(boots), ++g_ls_swaps);
 }
 
 // TP Link's items in flight (critic round 1: TP's boomerang flew on after a
@@ -213,7 +213,7 @@ void LsTpItemsGone(daAlink_c* a) {
   }
   fopAcIt_Judge(
       [](void* ac, void*) -> void* {
-        fopAc_ac_c* x = (fopAc_ac_c*)ac;
+        fopAc_ac_c* x = reinterpret_cast<fopAc_ac_c*>(ac);
         if (fopAcM_GetName(x) == fpcNm_ARROW_e &&
             (x->speedF != 0.0f || x->speed.abs2() > 0.0f)) {
           fopAcM_delete(x);
@@ -235,7 +235,7 @@ void LsToWw(daAlink_c* a) {
   if (g_body) {
     LsReleaseBody();
   }
-  const int proc_before = int(a->mProcID);
+  const int proc_before = static_cast<int>(a->mProcID);
   LsTpItemsGone(a);
   const bool sword = a->mEquipItem == 0x103;
   const bool boots = a->checkEquipHeavyBoots();
@@ -245,8 +245,8 @@ void LsToWw(daAlink_c* a) {
   }
   LsTpQuiet(a);
   ::zm::Dev("link switch: TP Link proc {:#x} -> {:#x} (quiet)", proc_before,
-            int(a->mProcID));
-  LsSaveByte() &= u8(~1);
+            static_cast<int>(a->mProcID));
+  LsSaveByte() &= static_cast<u8>(~1);
   g_ls_release_in = 0;
   if (WwBodyCreate(a) && g_body) {
     if (boots) {
@@ -259,8 +259,9 @@ void LsToWw(daAlink_c* a) {
   ::zm::Dev(
       "link switch: TP -> WW at ({:.0f}, {:.0f}, {:.0f}) yaw {:#x} life {} sword {} boots {} body {} (swap {})",
       a->current.pos.x, a->current.pos.y, a->current.pos.z,
-      u16(a->shape_angle.y), int(dComIfGs_getLife()), int(sword), int(boots),
-      g_body ? "new" : "NONE", ++g_ls_swaps);
+      static_cast<u16>(a->shape_angle.y), static_cast<int>(dComIfGs_getLife()),
+      static_cast<int>(sword), static_cast<int>(boots), g_body ? "new" : "NONE",
+      ++g_ls_swaps);
 }
 }  // namespace
 
@@ -308,7 +309,7 @@ void LinkSwitchFrame(daAlink_c* a) {
       if (std::strcmp(m, "tp") == 0) {
         LsSaveByte() |= 1;
       } else {
-        LsSaveByte() &= u8(~1);
+        LsSaveByte() &= static_cast<u8>(~1);
       }
       ::zm::Dev("lab: link mode {}", LinkTpMode() ? "TP" : "WW");
     }
@@ -320,7 +321,7 @@ void LinkSwitchFrame(daAlink_c* a) {
       std::vector<int> v;
       if (const char* p = std::getenv("ZM_DEV_LINKSWITCH")) {
         while (*p) {
-          v.push_back(int(std::atof(p) * 30.0f));
+          v.push_back(static_cast<int>(std::atof(p) * 30.0f));
           while (*p && *p != ',') {
             ++p;
           }
@@ -368,7 +369,8 @@ void LinkSwitchAfter(daAlink_c* a, const char* why) {
     ::zm::Dev(
         "preview: after the menu, frame {}: at ({:.0f}, {:.0f}, {:.0f}) speedF {:.1f} proc {}",
         4 - g_pv_after_trace, g_body->current.pos.x, g_body->current.pos.y,
-        g_body->current.pos.z, g_body->speedF, int(g_body->mCurProc));
+        g_body->current.pos.z, g_body->speedF,
+        static_cast<int>(g_body->mCurProc));
     --g_pv_after_trace;
   }
   const char* why_not = "";
@@ -410,7 +412,8 @@ void LinkSwitchAfter(daAlink_c* a, const char* why) {
                   4) {
             s_last = line;
             a->current.pos = a->old.pos = p;
-            a->shape_angle.y = a->current.angle.y = s16(yaw * 182.044f);
+            a->shape_angle.y = a->current.angle.y =
+                static_cast<s16>(yaw * 182.044f);
             ::zm::Dev(
                 "lab: TP Link moved to ({:.0f}, {:.0f}, {:.0f}) yaw {:.0f}",
                 p.x, p.y, p.z, yaw);
@@ -422,11 +425,11 @@ void LinkSwitchAfter(daAlink_c* a, const char* why) {
   }
   if (LinkTpMode()) {  // dev: TP Link's boots / item while TP Link plays
     static int s_last = -1;
-    const int st =
-        int(a->checkEquipHeavyBoots() != 0) << 16 | int(a->mEquipItem);
+    const int st = static_cast<int>(a->checkEquipHeavyBoots() != 0) << 16 |
+                   static_cast<int>(a->mEquipItem);
     if (st != s_last) {
       ::zm::Dev("link switch: TP Link boots {} item {:#x} proc {:#x}", st >> 16,
-                st & 0xFFFF, int(a->mProcID));
+                st & 0xFFFF, static_cast<int>(a->mProcID));
     }
     s_last = st;
   }
@@ -488,7 +491,8 @@ Preview g_pv;
 J3DAnmTransform* PvAnim(const char* name) {
   if (u8* data = ::zm::WwResLoad(std::string("anims/") + name + ".bck")) {
     JKRHeap* old = ::zm::WwResHeap()->becomeCurrentHeap();
-    J3DAnmTransform* a = (J3DAnmTransform*)J3DAnmLoaderDataBase::load(data);
+    J3DAnmTransform* a =
+        static_cast<J3DAnmTransform*>(J3DAnmLoaderDataBase::load(data));
     old->becomeCurrentHeap();
     return a;
   }
@@ -523,7 +527,7 @@ void PvSaveOld(OD* od) {
   g_pv.old_data.resize(
       sizeof(OD) + kPvJnts * (sizeof(J3DTransformInfo) + sizeof(Quaternion)));
   u8* w = g_pv.old_data.data();
-  std::memcpy(w, (const void*)od, sizeof(OD));
+  std::memcpy(w, reinterpret_cast<const void*>(od), sizeof(OD));
   std::memcpy(w + sizeof(OD), od->getOldFrameTransInfo(0),
               kPvJnts * sizeof(J3DTransformInfo));
   std::memcpy(w + sizeof(OD) + kPvJnts * sizeof(J3DTransformInfo),
@@ -540,7 +544,7 @@ void PvLoadOld(OD* od) {
   std::memcpy(od->getOldFrameQuaternion(0),
               r + sizeof(OD) + kPvJnts * sizeof(J3DTransformInfo),
               kPvJnts * sizeof(Quaternion));
-  std::memcpy((void*)od, r, sizeof(OD));
+  std::memcpy(reinterpret_cast<void*>(od), r, sizeof(OD));
 }
 }  // namespace
 
@@ -563,7 +567,8 @@ void LinkPreviewEnd() {
     g_body->deleteEquipItem(FALSE);
   }
   PvLoadOld(g_body->m_old_fdata);
-  std::memcpy((void*)g_body, g_pv.body.data(), g_pv.body.size());
+  std::memcpy(reinterpret_cast<void*>(g_body), g_pv.body.data(),
+              g_pv.body.size());
   // his model's joints back in the world too, as his last frame left them
   // (critic round 2: the preview's joints - in the menu's space - were read by
   // his next frame as he walked or ran, which moved him thousands of units):
@@ -611,7 +616,8 @@ bool LinkPreviewExecute(daAlink_c* a, const cXyz* pos, s16 angle) {
     PvReadTune();
     g_pv.pos = b->current.pos;
     g_pv.body.resize(sizeof(ww::daPy_lk_c));
-    std::memcpy(g_pv.body.data(), (const void*)b, sizeof(ww::daPy_lk_c));
+    std::memcpy(g_pv.body.data(), reinterpret_cast<const void*>(b),
+                sizeof(ww::daPy_lk_c));
     PvSaveOld(b->m_old_fdata);
     g_pv.active = true;
     g_pv.frame = 0.0f;
@@ -629,8 +635,9 @@ bool LinkPreviewExecute(daAlink_c* a, const cXyz* pos, s16 angle) {
     }
     ::zm::Dev(
         "preview: WW Link (scale {:.2f} dy {:.0f} sword {} item {:#x}) from ({:.0f}, {:.0f}, {:.0f}) speedF {:.1f} TP Link ({:.0f}, {:.0f})",
-        g_pv.scale, g_pv.dy, g_pv.sword, int(b->mEquipItem), g_pv.pos.x,
-        g_pv.pos.y, g_pv.pos.z, b->speedF, a->current.pos.x, a->current.pos.z);
+        g_pv.scale, g_pv.dy, g_pv.sword, static_cast<int>(b->mEquipItem),
+        g_pv.pos.x, g_pv.pos.y, g_pv.pos.z, b->speedF, a->current.pos.x,
+        a->current.pos.z);
   }
   // WW's idle: both halves on it, no blend partner, no old-frame blend
   using L = ww::daPy_lk_c;
@@ -649,7 +656,8 @@ bool LinkPreviewExecute(daAlink_c* a, const cXyz* pos, s16 angle) {
     g_pv.frame = 0.0f;
   }
   g_pv.under->setFrame(g_pv.frame);
-  g_pv.upper->setFrame(std::fmod(g_pv.frame, f32(g_pv.upper->getFrameMax())));
+  g_pv.upper->setFrame(
+      std::fmod(g_pv.frame, static_cast<f32>(g_pv.upper->getFrameMax())));
   // placed where TP places its Link, turned as TP turns him
   b->current.pos = *pos;
   b->current.pos.y += g_pv.dy;

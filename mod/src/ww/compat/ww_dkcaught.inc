@@ -57,7 +57,7 @@ void ZmPuppetDkcaughtPlace(daPy_lk_c* b, ::daAlink_c* tp) {
     ::zm::Dev(
         "dkcaught: drawn {:.0f} up, target {:.0f} (mouth {:.0f} over his feet, TP proc {:#x})",
         s_dk_lift, target, target > 0.0f ? target + s_dk_waist : 0.0f,
-        int(tp->mProcID));
+        static_cast<int>(tp->mProcID));
     s_last_target = target;
   }
 }

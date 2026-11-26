@@ -34,7 +34,7 @@ inline int g_zm_arrow_type_override = -1;
 // override when set, else the arrow combined with the bow on his ready button.
 inline u8 zm_arrow_keep_type() {
   if (g_zm_arrow_type_override >= 0) {
-    return u8(g_zm_arrow_type_override);
+    return static_cast<u8>(g_zm_arrow_type_override);
   }
   daPy_lk_c* link = daPy_getPlayerLinkActorClass();
   if (link == nullptr) {
@@ -48,10 +48,10 @@ inline u8 zm_arrow_keep_type() {
 }
 // TP's material for each: fire, ice, light (Zelda's light arrow)
 inline u8 zm_arrow_mtrl(int type) {
-  return type == 1   ? u8(::dCcD_MTRL_FIRE)
-         : type == 2 ? u8(::dCcD_MTRL_ICE)
-         : type == 3 ? u8(::dCcD_MTRL_LIGHT)
-                     : u8(::dCcD_MTRL_NONE);
+  return type == 1   ? static_cast<u8>(::dCcD_MTRL_FIRE)
+         : type == 2 ? static_cast<u8>(::dCcD_MTRL_ICE)
+         : type == 3 ? static_cast<u8>(::dCcD_MTRL_LIGHT)
+                     : static_cast<u8>(::dCcD_MTRL_NONE);
 }
 // ww_actors.inc
 fpc_ProcID fopAcM_createChild(s16 name, fpc_ProcID parent, u32 param, cXyz* pos,
@@ -61,7 +61,8 @@ fpc_ProcID fopAcM_createChild(s16 name, fpc_ProcID parent, u32 param, cXyz* pos,
 // Light): TP has no magic arrows, so the plain Hero's Bow until the magic items
 // stage gives them.
 inline u8 dComIfGs_getItem(int ww_slot) {
-  return ww_slot == dInvSlot_BOW_e ? u8(dItemNo_BOW_e) : u8(dItemNo_NONE_e);
+  return ww_slot == dInvSlot_BOW_e ? static_cast<u8>(dItemNo_BOW_e)
+                                   : static_cast<u8>(dItemNo_NONE_e);
 }
 
 // Princess Zelda's light arrows (Ganondorf fight) only: she never shoots WW

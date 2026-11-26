@@ -139,8 +139,8 @@ bool zm_pedestal_check(daPy_lk_c* b) {
       kDevLbswOn) {
     static int s_frames = 0, s_done = 0;
     if (!s_done && ++s_frames > 90) {
-      if (fopAc_ac_c* sw =
-              (fopAc_ac_c*)::fopAcM_SearchByName(::fpcNm_Obj_SwBallC_e)) {
+      if (fopAc_ac_c* sw = static_cast<fopAc_ac_c*>(
+              ::fopAcM_SearchByName(::fpcNm_Obj_SwBallC_e))) {
         ::fopAcM_onSwitch(sw, 0x3d);
         ::fopAcM_onSwitch(sw, 0x3e);
         ::zm::Dev("lab: lbsw switches 0x3d + 0x3e on (Light Sword revive)");
@@ -159,22 +159,22 @@ bool zm_pedestal_check(daPy_lk_c* b) {
   fopAc_ac_c* tag = b->mpAttnActorA;
   const s16 nm = fopAcM_GetName(tag);
   const bool gate = nm == ::fpcNm_Tag_Lv6Gate_e;
-  if (!gate &&
-      !(nm == ::fpcNm_TAG_KMSG_e && ((::daTag_KMsg_c*)tag)->getType() == 3)) {
+  if (!gate && !(nm == ::fpcNm_TAG_KMSG_e &&
+                 (static_cast<::daTag_KMsg_c*>(tag))->getType() == 3)) {
     return false;
   }
   if (b->checkEquipAnime() || !::daPy_py_c::checkMasterSwordEquip()) {
     return false;
   }
   ::dComIfGp_setDoStatus(::BUTTON_STATUS_STRIKE, 0);
-  s_ped_strike_at = u32(g_Counter.mTimer);
+  s_ped_strike_at = static_cast<u32>(g_Counter.mTimer);
   if (!b->doTrigger()) {
     return false;
   }
   if (gate) {
-    ((::daTagLv6Gate_c*)tag)->stabMasterSword();
+    (static_cast<::daTagLv6Gate_c*>(tag))->stabMasterSword();
   } else {
-    ((::daTag_KMsg_c*)tag)->stabMasterSword();
+    (static_cast<::daTag_KMsg_c*>(tag))->stabMasterSword();
   }
   b->mNormalSpeed = 0.0f;
   b->speedF = 0.0f;
@@ -186,7 +186,9 @@ bool zm_pedestal_check(daPy_lk_c* b) {
 // execute's end (port rule): WW turns its jump-attack label (dActStts_UNK43,
 // which TP's "Strike" reads back as: sheets/buttons.json jump_attack) into
 // "Jump" - not TP's Strike set this frame. True: keep it.
-bool zm_pedestal_strike() { return s_ped_strike_at == u32(g_Counter.mTimer); }
+bool zm_pedestal_strike() {
+  return s_ped_strike_at == static_cast<u32>(g_Counter.mTimer);
+}
 
 // setItemModel (port rule): his shield on his back with his sword in his hand
 // (TP onShieldBackBone)
@@ -237,9 +239,9 @@ bool ZmPuppetPedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       ZmCsSetLkd(b, anm, 0.0f, 0.0f);
       puppet_anm = -2;
       ::zm::Dev("pedestal: TP stick phase {} frame {:.0f} -> WW {} ({} frames)",
-                phase, tp_frame, r.lkd, int(anm->getFrameMax()));
+                phase, tp_frame, r.lkd, static_cast<int>(anm->getFrameMax()));
     }
-    const f32 end = f32(anm->getFrameMax());
+    const f32 end = static_cast<f32>(anm->getFrameMax());
     f32 f = (r.ww_from < 0.0f ? end - 1.0f : r.ww_from) +
             (tp_frame - r.tp_from) * r.scale;
     f = cLib_minMaxLimit(f, 0.0f, end - 1.0f);
@@ -257,9 +259,9 @@ bool ZmPuppetPedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
     b->m34C2 = 0;
     const int anm = tp_proc == ::daAlink_c::PROC_MASTER_SWORD_PULL
                         ? s_ped_pull
-                        : int(daPy_lk_c::ANM_POWUP);
+                        : static_cast<int>(daPy_lk_c::ANM_POWUP);
     if (fresh || puppet_anm != anm) {
-      b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm),
+      b->setSingleMoveAnime(static_cast<daPy_lk_c::daPy_ANM>(anm),
                             tp_proc == ::daAlink_c::PROC_MASTER_SWORD_PULL
                                 ? s_ped_pull_rate
                                 : 1.0f,

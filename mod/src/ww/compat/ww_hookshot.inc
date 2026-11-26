@@ -26,9 +26,10 @@ bool ZmHookshotChainTexobj(GXTexObj* obj) {
   if (!img) {
     return false;
   }
-  void* image = reinterpret_cast<u8*>(img) + s32(img->imageOffset);
-  GXInitTexObj(obj, image, img->width, img->height, GXTexFmt(img->format),
-               GX_CLAMP, GX_CLAMP, GX_FALSE);
+  void* image = reinterpret_cast<u8*>(img) + static_cast<s32>(img->imageOffset);
+  GXInitTexObj(obj, image, img->width, img->height,
+               static_cast<GXTexFmt>(img->format), GX_CLAMP, GX_CLAMP,
+               GX_FALSE);
   GXInitTexObjLOD(obj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE,
                   GX_FALSE, GX_ANISO_1);
   return true;
@@ -62,7 +63,7 @@ void ZmHookshotChainMaterial(GXTexObj* tex) {
   // ambient colour (TP's light setup for Link: tevStr AmbCol), its lit side his
   // white toon light
   GXColorS10 shade = zm_actor_c0();
-  if (::fopAc_ac_c* tp = (::fopAc_ac_c*)::dComIfGp_getPlayer(0)) {
+  if (::fopAc_ac_c* tp = static_cast<::fopAc_ac_c*>(::dComIfGp_getPlayer(0))) {
     shade = tp->tevStr.AmbCol;
   }
   GXSetTevColorS10(GX_TEVREG0, shade);
@@ -88,9 +89,9 @@ void ZmHookshotChainLink() {
   for (int side = 0; side < 4; ++side) {
     GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 2 * (kChainLinkSegments + 1));
     for (int i = 0; i <= kChainLinkSegments; ++i) {
-      const s16 t = s16(i * 0x10000 / kChainLinkSegments);
+      const s16 t = static_cast<s16>(i * 0x10000 / kChainLinkSegments);
       const f32 c = cM_scos(t), s = cM_ssin(t);
-      const f32 u = f32(i) / kChainLinkSegments;
+      const f32 u = static_cast<f32>(i) / kChainLinkSegments;
       for (int k = side; k <= side + 1; ++k) {
         // out along the oval's own outward direction (its normal, as a unit
         // vector)
@@ -173,7 +174,7 @@ void ZmHeldChainEntry(const cXyz& from, const cXyz& to) {
   g_held_chain.start = from;
   g_held_chain.ang_x = cM_atan2s(-d.y, d.absXZ());
   g_held_chain.ang_y = cM_atan2s(d.x, d.z);
-  g_held_chain.count = int(d.abs() / 7.0f);
+  g_held_chain.count = static_cast<int>(d.abs() / 7.0f);
   if (g_held_chain.count < 1) {
     return;
   }

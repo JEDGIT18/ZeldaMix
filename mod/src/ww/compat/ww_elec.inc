@@ -31,13 +31,13 @@ bool ZmElecEventRuns() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   return a != nullptr && ::dComIfGp_event_runCheck() &&
          ::dComIfGp_getEvent()->getMode() == ::dEvt_mode_COMPULSORY_e &&
-         ::dComIfGp_getEvent()->getPt1() == (fopAc_ac_c*)a;
+         ::dComIfGp_getEvent()->getPt1() == static_cast<fopAc_ac_c*>(a);
 }
 
 // ended, it counts as running for a frame more, its mode back to none
 // (dEvt_control_c endProc)
 bool ZmElecEventEnds() {
-  return u32(g_Counter.mTimer) - s_elec_end_at <= 2 &&
+  return static_cast<u32>(g_Counter.mTimer) - s_elec_end_at <= 2 &&
          ::dComIfGp_event_runCheck() &&
          (ZmElecEventRuns() ||
           ::dComIfGp_getEvent()->getMode() == ::dEvt_mode_WAIT_e);
@@ -74,8 +74,8 @@ s16 zm_elec_start(daPy_lk_c* b, bool sword) {
   if (!sword && b->mCyl.ChkTgHit() && a != nullptr) {
     ::dCcD_GObjInf* g = b->mCyl.GetTgHitGObj();
     // (TP's own class number)
-    const int spl =
-        g != nullptr ? int(g->GetAtSpl()) : int(b->mStts.GetAtSpl());
+    const int spl = g != nullptr ? static_cast<int>(g->GetAtSpl())
+                                 : static_cast<int>(b->mStts.GetAtSpl());
     s_elec_large = a->checkLargeAttack(spl) || a->checkHugeAttack(spl);
     if (fopAc_ac_c* by = b->mCyl.GetTgHitAc()) {
       by->actor_status |= ::fopAcStts_STAFF_EXTRA_e;
@@ -112,7 +112,7 @@ int zm_elec_end(daPy_lk_c* b) {
   }
   s_elec_cam = false;
   s_elec_on = false;
-  s_elec_end_at = u32(g_Counter.mTimer);
+  s_elec_end_at = static_cast<u32>(g_Counter.mTimer);
   // (TP: no blow's direction - back from where he faces)
   if (s_elec_sword) {
     b->mProcVar3.m34D6 = 0;
@@ -204,13 +204,14 @@ void ZmElecWatch(::daAlink_c* a, daPy_lk_c* b, bool ww_ran) {
       s_elec_large = false;
     }
     ::zm::Dev("elec: cut short (proc {}, WW ran {}, same Link {})",
-              b != nullptr ? int(b->mCurProc) : -1, int(ww_ran), int(same));
+              b != nullptr ? static_cast<int>(b->mCurProc) : -1,
+              static_cast<int>(ww_ran), static_cast<int>(same));
   }
   if (s_elec_release > 0) {
     --s_elec_release;
     if (ZmElecEventRuns()) {
       s_elec_release = 0;
-      s_elec_end_at = u32(g_Counter.mTimer);
+      s_elec_end_at = static_cast<u32>(g_Counter.mTimer);
       ::dComIfGp_event_reset();
       ::zm::Dev("elec: its event ended");
     }

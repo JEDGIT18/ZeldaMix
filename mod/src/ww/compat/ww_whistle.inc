@@ -98,9 +98,11 @@ void ZmWhistleDevRead() {
     *eq = 0;
     const char* v = eq + 1;
     if (!std::strcmp(line, "WHISTLEPOSE")) {
-      std::sscanf(v, "%x,%x,%x,%x", (unsigned*)&g_zm_wh_pose[0],
-                  (unsigned*)&g_zm_wh_pose[1], (unsigned*)&g_zm_wh_pose[2],
-                  (unsigned*)&g_zm_wh_pose[3]);
+      std::sscanf(v, "%x,%x,%x,%x",
+                  reinterpret_cast<unsigned*>(&g_zm_wh_pose[0]),
+                  reinterpret_cast<unsigned*>(&g_zm_wh_pose[1]),
+                  reinterpret_cast<unsigned*>(&g_zm_wh_pose[2]),
+                  reinterpret_cast<unsigned*>(&g_zm_wh_pose[3]));
     } else if (!std::strcmp(line, "WHISTLEFRAME")) {
       std::sscanf(v, "%f,%f,%f,%f,%f", &g_zm_wh_frame[0], &g_zm_wh_frame[1],
                   &g_zm_wh_frame[2], &g_zm_wh_frame[3], &g_zm_wh_frame[4]);
@@ -123,10 +125,12 @@ void ZmWhistleDevRead() {
 void ZmWhistlePose(daPy_lk_c* b, int& cur, int anm, f32 frame) {
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
   if (anm != cur) {
-    b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), frame < 0.0f ? 1.0f : 0.0f,
+    b->setSingleMoveAnime(static_cast<daPy_lk_c::daPy_ANM>(anm),
+                          frame < 0.0f ? 1.0f : 0.0f,
                           frame < 0.0f ? 0.0f : frame, -1, 4.0f);
     cur = anm;
-    ::zm::Dev("whistle: WW pose {:#x} ({} frames)", anm, int(fc.getEnd()));
+    ::zm::Dev("whistle: WW pose {:#x} ({} frames)", anm,
+              static_cast<int>(fc.getEnd()));
   }
   if (frame >= 0.0f) {
     // (anims with an upper-body part run it on its own frame control: both held
@@ -134,7 +138,7 @@ void ZmWhistlePose(daPy_lk_c* b, int& cur, int anm, f32 frame) {
     J3DFrameCtrl* ctrls[2] = {&fc,
                               &b->mFrameCtrlUpper[daPy_lk_c::UPPER_MOVE0_e]};
     for (J3DFrameCtrl* c : ctrls) {
-      const f32 end = f32(c->getEnd());
+      const f32 end = static_cast<f32>(c->getEnd());
       c->setFrame(frame > end - 1.0f ? end - 1.0f : frame);
       c->setRate(0.0f);
     }
@@ -145,7 +149,7 @@ void ZmWhistlePose(daPy_lk_c* b, int& cur, int anm, f32 frame) {
 f32 ZmTpProgress(::daAlink_c* a, bool upper) {
   J3DAnmTransform* anm = upper ? a->getNowAnmPackUpper(::daAlink_c::UPPER_2)
                                : a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
-  const f32 len = anm != nullptr ? f32(anm->getFrameMax()) : 1.0f;
+  const f32 len = anm != nullptr ? static_cast<f32>(anm->getFrameMax()) : 1.0f;
   const f32 f = upper ? a->mUpperFrameCtrl[2].getFrame()
                       : a->mUnderFrameCtrl[0].getFrame();
   const f32 t = len > 1.0f ? f / len : 1.0f;
@@ -169,7 +173,8 @@ bool ZmWhistleFacePick(daPy_lk_c* b, ::daAlink_c* a, int& idx, int& frame) {
     }
     idx = 0x60;
     // (the pose follows TP's swing)
-    frame = int(b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getFrame());
+    frame = static_cast<int>(
+        b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getFrame());
     return true;
   }
   if (a->mProcID != ::daAlink_c::PROC_GRASS_WHISTLE_WAIT) {
@@ -186,7 +191,7 @@ bool ZmWhistleFacePick(daPy_lk_c* b, ::daAlink_c* a, int& idx, int& frame) {
     t = 1.0f;
   }
   idx = t < 1.0f ? 0x85 : 0x86;
-  frame = t < 1.0f ? 36 + int(t * 17.0f) : 0;
+  frame = t < 1.0f ? 36 + static_cast<int>(t * 17.0f) : 0;
   return true;
 }
 
@@ -210,13 +215,14 @@ void ZmWhistleFace(daPy_lk_c* b, ::daAlink_c* a) {
     s_idx = -1;
     return;
   }
-  b->setPriTextureAnime(u16(idx), fr);
-  b->m3530 = u16(fr);
-  b->m3532 = u16(idx == 0x86 ? 0 : fr);
+  b->setPriTextureAnime(static_cast<u16>(idx), fr);
+  b->m3530 = static_cast<u16>(fr);
+  b->m3532 = static_cast<u16>(idx == 0x86 ? 0 : fr);
   s_wh_face_on = true;
   if (idx != s_idx) {
     ::zm::Dev("whistle face: WW tex {:#x} (TP proc {:#x} timer {})", idx,
-              int(a->mProcID), int(a->mProcVar0.field_0x3008));
+              static_cast<int>(a->mProcID),
+              static_cast<int>(a->mProcVar0.field_0x3008));
   }
   s_idx = idx;
 }
@@ -267,10 +273,11 @@ bool zm_whistle_check(daPy_lk_c* b) {
   b->speedF = 0.0f;
   ::zm::Dev(
       "whistle: picks a reed of call grass type {} (path {:#x}) at ({:.0f}, {:.0f}, {:.0f}), TP proc {:#x}",
-      ((::daObjYobikusa_c*)b->mpAttnActorA)->getType(),
-      int(((::daObjYobikusa_c*)b->mpAttnActorA)->getPathID()),
+      (static_cast<::daObjYobikusa_c*>(b->mpAttnActorA))->getType(),
+      static_cast<int>(
+          (static_cast<::daObjYobikusa_c*>(b->mpAttnActorA))->getPathID()),
       b->mpAttnActorA->current.pos.x, b->mpAttnActorA->current.pos.y,
-      b->mpAttnActorA->current.pos.z, int(a->mProcID));
+      b->mpAttnActorA->current.pos.z, static_cast<int>(a->mProcID));
   return true;
 }
 
@@ -296,7 +303,7 @@ bool ZmPuppetWhistle(daPy_lk_c* b, int proc, int& cur) {
     // frame 9)
     ZmWhistlePose(b, cur, g_zm_wh_pose[0], 0.0f);
     ZmWhistlePose(b, cur, g_zm_wh_pose[0],
-                  ZmTpProgress(a, false) * f32(fc.getEnd()));
+                  ZmTpProgress(a, false) * static_cast<f32>(fc.getEnd()));
   } else if (proc == ::daAlink_c::PROC_GRASS_WHISTLE_WAIT) {
     // the reed to his mouth with TP's GRASS_WHISTLE_START (upper body; the
     // horse flute's under), held there while it waits for A and while it plays
@@ -304,15 +311,15 @@ bool ZmPuppetWhistle(daPy_lk_c* b, int proc, int& cur) {
     const f32 t =
         a->mProcVar0.field_0x3008 != 0 ? 1.0f : ZmTpProgress(a, !flute);
     ZmWhistlePose(b, cur, g_zm_wh_pose[1], 0.0f);
-    const f32 hold = g_zm_wh_frame[1] < f32(fc.getEnd()) - 1.0f
+    const f32 hold = g_zm_wh_frame[1] < static_cast<f32>(fc.getEnd()) - 1.0f
                          ? g_zm_wh_frame[1]
-                         : f32(fc.getEnd()) - 1.0f;
+                         : static_cast<f32>(fc.getEnd()) - 1.0f;
     const f32 from = g_zm_wh_frame[4] < hold ? g_zm_wh_frame[4] : hold;
     ZmWhistlePose(b, cur, g_zm_wh_pose[1], from + t * (hold - from));
   } else if (proc == ::daAlink_c::PROC_HAWK_CATCH) {
     ZmWhistlePose(b, cur, g_zm_wh_pose[2], 0.0f);
     ZmWhistlePose(b, cur, g_zm_wh_pose[2],
-                  ZmTpProgress(a, false) * f32(fc.getEnd()));
+                  ZmTpProgress(a, false) * static_cast<f32>(fc.getEnd()));
   } else {
     // PROC_HAWK_SUBJECT: holding the hawk up, aimed as TP Link (his body
     // angles)
@@ -433,8 +440,8 @@ void ZmWhistleTrace(daPy_lk_c* b) {
   static int s_proc = -1, s_hawk = -1, s_timer = 0x7fff;
   const int p = a->mProcID;
   const int timer = ZmWhistleTpProc(p) ? a->mProcVar0.field_0x3008 : 0;
-  ::daNPC_TK_c* hawk =
-      (::daNPC_TK_c*)::fopAcM_SearchByName(s16(::fpcNm_NPC_TK_e));
+  ::daNPC_TK_c* hawk = static_cast<::daNPC_TK_c*>(
+      ::fopAcM_SearchByName(static_cast<s16>(::fpcNm_NPC_TK_e)));
   const int hm = hawk != nullptr ? hawk->mActionType : -1;
   if ((ZmWhistleTpProc(p) && p != s_proc) || hm != s_hawk ||
       (timer != s_timer && (timer == 0 || timer == 1 || timer == -1))) {
@@ -442,7 +449,9 @@ void ZmWhistleTrace(daPy_lk_c* b) {
         "whistle trace: TP proc {:#x} timer {} | hawk action {} at ({:.0f}, {:.0f}, {:.0f}) carry {:#x} | event {}",
         p, timer, hm, hawk ? hawk->current.pos.x : 0.0f,
         hawk ? hawk->current.pos.y : 0.0f, hawk ? hawk->current.pos.z : 0.0f,
-        hawk && hawk->field_0x634 ? int(fopAcM_GetName(hawk->field_0x634)) : -1,
+        hawk && hawk->field_0x634
+            ? static_cast<int>(fopAcM_GetName(hawk->field_0x634))
+            : -1,
         ::dComIfGp_event_runCheck() ? 1 : 0);
   }
   s_proc = p;
@@ -464,7 +473,7 @@ void WwLabWhistle(::daAlink_c* alink) {
   }
   ::fopAcIt_Executor(
       [](void* p, void*) -> int {
-        ::fopAc_ac_c* ac = (::fopAc_ac_c*)p;
+        ::fopAc_ac_c* ac = reinterpret_cast<::fopAc_ac_c*>(p);
         const s16 nm = fopAcM_GetName(ac);
         if (nm == ::fpcNm_Obj_Yobikusa_e || nm == ::fpcNm_NPC_TK_e ||
             nm == ::fpcNm_OBJ_KAGO_e) {
@@ -473,9 +482,10 @@ void WwLabWhistle(::daAlink_c* alink) {
               nm == ::fpcNm_Obj_Yobikusa_e
                   ? "call grass"
                   : (nm == ::fpcNm_NPC_TK_e ? "hawk" : "cradle/basket"),
-              int(nm), int(ac->argument), ::fopAcM_GetParam(ac),
-              int(fopAcM_GetRoomNo(ac)), ac->current.pos.x, ac->current.pos.y,
-              ac->current.pos.z, u16(ac->shape_angle.y));
+              static_cast<int>(nm), static_cast<int>(ac->argument),
+              ::fopAcM_GetParam(ac), static_cast<int>(fopAcM_GetRoomNo(ac)),
+              ac->current.pos.x, ac->current.pos.y, ac->current.pos.z,
+              static_cast<u16>(ac->shape_angle.y));
         }
         return 0;
       },
@@ -484,13 +494,13 @@ void WwLabWhistle(::daAlink_c* alink) {
     const s16 yaw = alink->shape_angle.y;
     cXyz pos(alink->current.pos.x + 150.0f * cM_ssin(yaw), alink->current.pos.y,
              alink->current.pos.z + 150.0f * cM_scos(yaw));
-    csXyz ang(0, s16(yaw + 0x8000), 0);
+    csXyz ang(0, static_cast<s16>(yaw + 0x8000), 0);
     const fpc_ProcID id = ::fopAcM_create(::fpcNm_Obj_Yobikusa_e, 0x000000FF,
                                           &pos, fopAcM_GetRoomNo(alink), &ang,
                                           nullptr, s_on[1] == 'a' ? 0 : 1);
     ::zm::Dev(
         "lab whistle: {} grass created (id {}) at ({:.0f}, {:.0f}, {:.0f})",
-        s_on, int(id), pos.x, pos.y, pos.z);
+        s_on, static_cast<int>(id), pos.x, pos.y, pos.z);
   }
 }
 

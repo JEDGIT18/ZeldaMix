@@ -26,7 +26,7 @@ void zm_guard_slip_tp(daPy_lk_c* b) {
     return;
   }
   // (TP's own class number: TP's collider)
-  const int spl = hit != nullptr ? int(hit->GetAtSpl()) : 0;
+  const int spl = hit != nullptr ? static_cast<int>(hit->GetAtSpl()) : 0;
   const fopAc_ac_c* by = b->mCyl.GetTgHitAc();
   // (TP: its hold anime counts, d_a_alink.cpp:12768)
   const bool heavy = tp->checkBootsOrArmorHeavy() != 0 || zm_ironball_out();
@@ -62,7 +62,7 @@ void zm_knock_cap(daPy_lk_c* b) {
   const f32 cap = ::daAlinkHIO_move_c0::m.mMaxSpeed;
   if (b->mNormalSpeed > cap) {
     ::zm::Dev("knock: speed {:.1f} capped at TP's {:.0f} (proc {})",
-              b->mNormalSpeed, cap, int(b->mCurProc));
+              b->mNormalSpeed, cap, static_cast<int>(b->mCurProc));
     b->mNormalSpeed = cap;
   }
 }

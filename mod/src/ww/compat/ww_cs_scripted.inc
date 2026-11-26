@@ -93,8 +93,8 @@ void ZmCsLab(::daAlink_c* alink) {
   const s16 idx =
       ::dComIfGp_getEventManager().getEventIdx(alink, s_ct_evt, 0xFF);
   const s32 r = ::fopAcM_orderOtherEvent(alink, s_ct_evt, 0xFFFF, 1, 0);
-  ::zm::Dev("cs lab: order event {} (idx {}) -> {}", s_ct_evt, int(idx),
-            int(r));
+  ::zm::Dev("cs lab: order event {} (idx {}) -> {}", s_ct_evt,
+            static_cast<int>(idx), static_cast<int>(r));
   s_ct_evt_done = s_ct_evt_n;
   s_wait = 0;
 }

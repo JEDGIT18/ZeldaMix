@@ -50,7 +50,7 @@ constexpr int kCutDownMissFrames = 70;
 // The enemy he jumped at, or nullptr once it is gone.
 ::fopEn_enemy_c* ZmCutDownTargetActor() {
   ::fopAc_ac_c* t = ::fopAcM_SearchByID(s_cd_target);
-  return t != nullptr ? (::fopEn_enemy_c*)t : nullptr;
+  return t != nullptr ? static_cast<::fopEn_enemy_c*>(t) : nullptr;
 }
 }  // namespace
 
@@ -78,7 +78,7 @@ constexpr int kCutDownMissFrames = 70;
   if (t == nullptr || ::fopAcM_GetGroup(t) != ::fopAc_ENEMY_e) {
     return nullptr;
   }
-  ::fopEn_enemy_c* e = (::fopEn_enemy_c*)t;
+  ::fopEn_enemy_c* e = static_cast<::fopEn_enemy_c*>(t);
   if (!e->checkDownFlg()) {
     return nullptr;
   }
@@ -131,14 +131,14 @@ u8 ZmTpCutCount(daPy_lk_c* b, u8 tp_cut_type) {
     return 0;
   }
   const int n = b->getCutCount();
-  return u8(n > 4 ? 4 : n);
+  return static_cast<u8>(n > 4 ? 4 : n);
 }
 
 // Starts the Ending Blow on `enemy` (nullptr: a jump to 100 ahead of him):
 // TP's leap with WW's jump attack look; at Ganondorf he only stands, for his
 // end event.
 BOOL daPy_lk_c::procZmCutDown_init(::fopAc_ac_c* enemy) {
-  ::fopEn_enemy_c* e = (::fopEn_enemy_c*)enemy;
+  ::fopEn_enemy_c* e = static_cast<::fopEn_enemy_c*>(enemy);
   commonProcInit(daPyProc_ZM_CUT_DOWN_e);
   m34C4 = 0;  // TP resetCombo(TRUE)
   mCutCount = 0;
@@ -202,14 +202,14 @@ BOOL daPy_lk_c::procZmCutDown_init(::fopAc_ac_c* enemy) {
                        m_HIO->mCut.mCutJump.m.field_0x0,
                        m_HIO->mCut.mCutJump.m.field_0x10);
     J3DFrameCtrl& fc = mFrameCtrlUnder[UNDER_MOVE0_e];
-    const f32 len = f32(fc.getEnd()) - fc.getFrame();
+    const f32 len = static_cast<f32>(fc.getEnd()) - fc.getFrame();
     if (t > 1.0f && len > 0.0f) {
       fc.setRate(len / t);
     }
     voiceStart(1);  // WW's jump-attack voice (TP: Z2SE_AL_V_TODOME_JUMP)
     ::zm::Dev(
         "cut down: jump at enemy {} dist {:.0f} air {:.1f} frames speed {:.1f}",
-        int(s_cd_target), dist, t, mNormalSpeed);
+        static_cast<int>(s_cd_target), dist, t, mNormalSpeed);
   }
   dComIfGp_setPlayerStatus0(0, daPyStts0_SWORD_SWING_e);
   ::dComIfGp_setPlayerStatus1(0, 0x400000);  // TP procCutDownInit
@@ -358,7 +358,7 @@ int ZmHitMark(::dCcD_GObjInf* o, int mark, const csXyz* angle) {
   // TP draws no hit mark on targets that ask for none (dCcS::ProcAtTgHitmark,
   // d_cc_s.cpp:477-491): the no-hit-mark TG bit (TP's hawk grass...), and a
   // sword-type hit on a TG of spl 1
-  ::dCcD_GObjInf* tg = (::dCcD_GObjInf*)o->GetAtHitGObj();
+  ::dCcD_GObjInf* tg = static_cast<::dCcD_GObjInf*>(o->GetAtHitGObj());
   if (tg != nullptr &&
       (tg->ChkTgNoHitMark() ||
        ((o->GetAtType() &
@@ -373,8 +373,8 @@ int ZmHitMark(::dCcD_GObjInf* o, int mark, const csXyz* angle) {
     // mark 5 / 8 = mark 2, e.g. Ganondorf's sword guard) - WW's own mark for a
     // blocked blow (tww dCcS::ProcAtTgHitmark's shield branch)
     mark = o->ChkAtShieldHit() && tg->GetTgHitMark() == 0
-               ? int(dCcG_AtHitMark_None_e)
-               : int(dPa_name::ID_AK_JN_NG);
+               ? static_cast<int>(dCcG_AtHitMark_None_e)
+               : static_cast<int>(dPa_name::ID_AK_JN_NG);
     if (mark != dCcG_AtHitMark_None_e) {
       ::dKy_SordFlush_set(*pos, 0);
     }
@@ -386,7 +386,7 @@ int ZmHitMark(::dCcD_GObjInf* o, int mark, const csXyz* angle) {
   } else if (mark == dCcG_AtHitMark_Unk1_e) {
     ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_OK, pos, angle);
   } else if (mark != dCcG_AtHitMark_None_e) {
-    ::ww::dComIfGp_particle_set(u16(mark), pos, angle);
+    ::ww::dComIfGp_particle_set(static_cast<u16>(mark), pos, angle);
   }
   return mark;
 }
@@ -428,7 +428,7 @@ void zm_spin_sphere(daPy_lk_c* b) {
   s_spin_sph.SetAtType(a->getSwordAtType());
   s_spin_sph.SetAtAtp(b->mAtCyl.GetAtAtp());
   s_spin_sph.SetAtMtrl(b->mAtCyl.GetAtMtrl());
-  s_spin_sph.SetAtSpl(dCcG_At_Spl(b->mAtCyl.GetAtSpl()));
+  s_spin_sph.SetAtSpl(static_cast<dCcG_At_Spl>(b->mAtCyl.GetAtSpl()));
   s_spin_sph.SetAtSe(b->mAtCyl.GetAtSe());
   s_spin_sph.OnAtNoHitMark();
   // TP: the Light Sword
@@ -451,7 +451,8 @@ void zm_spin_sphere(daPy_lk_c* b) {
     s_spin_sph.OnAtSetBit();
     s_spin_sph.StartCAt(c);
     ::zm::Dev("spin: TP sphere on, type {:#x} (proc {})",
-              u32(s_spin_sph.GetAtType()), int(b->mCurProc));
+              static_cast<u32>(s_spin_sph.GetAtType()),
+              static_cast<int>(b->mCurProc));
   } else {
     // the last frame's hit: WW's big hit mark (TP's own mark is off, as for his
     // other colliders)
@@ -462,8 +463,8 @@ void zm_spin_sphere(daPy_lk_c* b) {
       const int mark = ZmHitMark(&s_spin_sph, dCcG_AtHitMark_Big_e, nullptr);
       ::zm::Dev(
           "spin: TP sphere hit at ({:.0f},{:.0f},{:.0f}) r {:.0f} type {:#x} mark {:#x} shield {}",
-          p->x, p->y, p->z, s_spin_r, u32(s_spin_sph.GetAtType()), mark,
-          int(s_spin_sph.ChkAtShieldHit() != 0));
+          p->x, p->y, p->z, s_spin_r, static_cast<u32>(s_spin_sph.GetAtType()),
+          mark, static_cast<int>(s_spin_sph.ChkAtShieldHit() != 0));
     }
     s_spin_was_hit = hit;
     cLib_chaseF(&s_spin_r, max_r, accel);

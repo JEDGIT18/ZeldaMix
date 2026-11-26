@@ -65,8 +65,8 @@ void ZmSwchainRelease(::daAlink_c* a) {
   a->cancelFmChainGrabFromOut();
   a->field_0x3400 = a->field_0x3404 = 0.0f;
   a->field_0x342c = a->field_0x3430 = 0.0f;
-  a->mEndResetFlg1 &= ~u32(::daPy_py_c::ERFLG1_CHAIN_FORCE_PULL |
-                           ::daPy_py_c::ERFLG1_CHAIN_PULL_END);
+  a->mEndResetFlg1 &= ~static_cast<u32>(::daPy_py_c::ERFLG1_CHAIN_FORCE_PULL |
+                                        ::daPy_py_c::ERFLG1_CHAIN_PULL_END);
   ::zm::Dev("swchain: let go");
 }
 
@@ -92,7 +92,7 @@ int ZmSwchainNear(daPy_lk_c* b, ::daAlink_c* a) {
 // of its own here (TP: decideDoStatus leaves A blank by a chain end).
 void ZmSwchainPrompt(::daAlink_c* a) {
   const u8 flag = a != nullptr ? a->checkChainEmphasys()
-                               : u8(::BUTTON_STATUS_FLAG_EMPHASIS);
+                               : static_cast<u8>(::BUTTON_STATUS_FLAG_EMPHASIS);
   ::dComIfGp_setRStatus(::BUTTON_STATUS_GRAB, flag);
   ::dComIfGp_setDoStatus(::BUTTON_STATUS_NONE, 0);
 }
@@ -169,21 +169,23 @@ BOOL daPy_lk_c::procZmChain_init(int no, bool by_a) {
   s_ch_anm = ANM_WAITPUSHPULL;
   // TP Link holds it: this chain, his chain hold animation (TP procFmChainUp,
   // then setUpperAnime CHAIN)
-  a->field_0x2fa3 = u8(no);
+  a->field_0x2fa3 = static_cast<u8>(no);
   const u16 up = a->mUpperAnmHeap[2].getIdx();
-  s_ch_old_upper = up == ::dRes_ID_ALANM_BCK_CHAIN_e ? u16(0xFFFF) : up;
+  s_ch_old_upper =
+      up == ::dRes_ID_ALANM_BCK_CHAIN_e ? static_cast<u16>(0xFFFF) : up;
   a->mUpperAnmHeap[2].setIdx(::dRes_ID_ALANM_BCK_CHAIN_e);
   a->field_0x3400 = a->field_0x3404 = 0.0f;
   a->field_0x342c = a->field_0x3430 = 0.0f;
-  a->mEndResetFlg1 &= ~u32(::daPy_py_c::ERFLG1_CHAIN_FORCE_PULL |
-                           ::daPy_py_c::ERFLG1_CHAIN_PULL_END);
+  a->mEndResetFlg1 &= ~static_cast<u32>(::daPy_py_c::ERFLG1_CHAIN_FORCE_PULL |
+                                        ::daPy_py_c::ERFLG1_CHAIN_PULL_END);
   s_ch_held = true;
   s_ch_by_a = by_a;
   s_ch_yank = 0;
   s_ch_strain = false;
   s_ch_trace = 0;
   ::zm::Dev("swchain: grabbed chain {} with {} (actor {})", no,
-            by_a ? "A" : "R", (const void*)a->field_0x2844.getActor());
+            by_a ? "A" : "R",
+            reinterpret_cast<const void*>(a->field_0x2844.getActor()));
   return TRUE;
 }
 
@@ -215,8 +217,8 @@ BOOL daPy_lk_c::procZmChain() {
     ::zm::Dev("swchain: force pull");
   }
   s_ch_strain = a->checkEndResetFlg1(::daPy_py_c::ERFLG1_CHAIN_PULL_END) != 0;
-  a->mEndResetFlg1 &= ~u32(::daPy_py_c::ERFLG1_CHAIN_FORCE_PULL |
-                           ::daPy_py_c::ERFLG1_CHAIN_PULL_END);
+  a->mEndResetFlg1 &= ~static_cast<u32>(::daPy_py_c::ERFLG1_CHAIN_FORCE_PULL |
+                                        ::daPy_py_c::ERFLG1_CHAIN_PULL_END);
   // the chain holds him back (TP execute: current.pos += field_0x3400/3404 and
   // the end's wall push field_0x342c/3430, before collision - his move and
   // collision come after this proc)
@@ -234,7 +236,8 @@ BOOL daPy_lk_c::procZmChain() {
     mNormalSpeed = 0.0f;
     current.angle.y = shape_angle.y;
     // TP's frame of the yank (the chain only checked < 20 to start it)
-    a->mUnderFrameCtrl[0].setFrame(f32(kChainYankFrames - s_ch_yank));
+    a->mUnderFrameCtrl[0].setFrame(
+        static_cast<f32>(kChainYankFrames - s_ch_yank));
     if (s_ch_yank == 0) {
       setSingleMoveAnime(ANM_WAITPUSHPULL, m_HIO->mPushpull.m.field_0x0, 0.0f,
                          -1, 3.0f);
@@ -258,11 +261,11 @@ BOOL daPy_lk_c::procZmChain() {
   if (mStickDistance > 0.05f) {
     s16 move = m34E8;
     if (s_ch_strain) {
-      const s16 d = s16(move - shape_angle.y);
+      const s16 d = static_cast<s16>(move - shape_angle.y);
       if (d >= 0x3800 && d < 0x7F80) {
-        move = s16(shape_angle.y + 0x7F80);
+        move = static_cast<s16>(shape_angle.y + 0x7F80);
       } else if (d <= -0x3800 && d > -0x7F80) {
-        move = s16(shape_angle.y - 0x7F80);
+        move = static_cast<s16>(shape_angle.y - 0x7F80);
       }
     }
     current.angle.y = move;
@@ -270,7 +273,8 @@ BOOL daPy_lk_c::procZmChain() {
   cLib_chaseF(&mNormalSpeed, want,
               want > mNormalSpeed ? kChainAccel : kChainDecel);
   // pose: back (or sideways) = pull, toward it = push, still = hold
-  const bool away = std::abs(s16(current.angle.y - shape_angle.y)) >= 0x3800;
+  const bool away =
+      std::abs(static_cast<s16>(current.angle.y - shape_angle.y)) >= 0x3800;
   daPy_ANM anm = mNormalSpeed < 0.5f ? ANM_WAITPUSHPULL
                                      : (away ? ANM_WALKPULL : ANM_WALKPUSH);
   if (anm != s_ch_anm) {
@@ -293,7 +297,8 @@ BOOL daPy_lk_c::procZmChain() {
     // in Iron Boots too, where he walks at 2 - so the chain's heavy pull
     // (Arbiter's chandeliers: steps on frames 6-8) goes as fast as TP's; his
     // pose keeps that pace
-    fc.setRate(kChainTpPullRate * f32(fc.getEnd()) / kChainTpPullLen);
+    fc.setRate(kChainTpPullRate * static_cast<f32>(fc.getEnd()) /
+               kChainTpPullLen);
   } else if (anm != ANM_WAITPUSHPULL) {
     const f32 base = anm == ANM_WALKPULL ? m_HIO->mPushpull.m.field_0x10
                                          : m_HIO->mPushpull.m.field_0x8;
@@ -303,16 +308,16 @@ BOOL daPy_lk_c::procZmChain() {
   // TP's base frame the chain reads (chandeliers step on 6-8, the yank starts
   // below 20): his pull's phase on TP's pull animation while pulling it taut,
   // else 0
-  const f32 end = f32(fc.getEnd());
+  const f32 end = static_cast<f32>(fc.getEnd());
   a->mUnderFrameCtrl[0].setFrame((taut && anm == ANM_WALKPULL && end > 0.0f)
                                      ? fc.getFrame() / end * kChainTpPullLen
                                      : 0.0f);
   if ((s_ch_trace++ % 30) == 0) {
     ::zm::Dev(
         "swchain: hold speed {:.1f} taut {} strain {} face {:#x} move {:#x} hand {:.0f},{:.0f},{:.0f}",
-        mNormalSpeed, int(taut), int(s_ch_strain), u16(shape_angle.y),
-        u16(current.angle.y), mRightHandPos.x, mRightHandPos.y,
-        mRightHandPos.z);
+        mNormalSpeed, static_cast<int>(taut), static_cast<int>(s_ch_strain),
+        static_cast<u16>(shape_angle.y), static_cast<u16>(current.angle.y),
+        mRightHandPos.x, mRightHandPos.y, mRightHandPos.z);
   }
   return TRUE;
 }
@@ -350,31 +355,34 @@ void WwLabSwchain(::daAlink_c* alink) {
   if (kDevSwChainOn == 3) {
     ::fopAcIt_Judge(
         [](void* ac, void*) -> void* {
-          fopAc_ac_c* c = (fopAc_ac_c*)ac;
+          fopAc_ac_c* c = reinterpret_cast<fopAc_ac_c*>(ac);
           if (fopAcM_GetName(c) != ::fpcNm_Obj_SwChain_e) {
             return nullptr;
           }
-          const u8 sw2 = ((::daObjSwChain_c*)c)->getSwbit2();
+          const u8 sw2 = (static_cast<::daObjSwChain_c*>(c))->getSwbit2();
           if (sw2 != 0xFF) {
             ::fopAcM_onSwitch(c, sw2);
           }
           ::zm::Dev(
               "lab swchain: chain at ({:.0f}, {:.0f}, {:.0f}) switch 2 {:#x} on, its switch {:#x}",
-              c->home.pos.x, c->home.pos.y, c->home.pos.z, int(sw2),
-              int(((::daObjSwChain_c*)c)->getSwbit()));
+              c->home.pos.x, c->home.pos.y, c->home.pos.z,
+              static_cast<int>(sw2),
+              static_cast<int>(
+                  (static_cast<::daObjSwChain_c*>(c))->getSwbit()));
           return nullptr;
         },
         nullptr);
     return;
   }
   // 2: to his right (side view)
-  const s16 yaw = s16(alink->shape_angle.y - (kDevSwChainOn == 2 ? 0x4000 : 0));
+  const s16 yaw = static_cast<s16>(alink->shape_angle.y -
+                                   (kDevSwChainOn == 2 ? 0x4000 : 0));
   cXyz pos(alink->current.pos.x + 190.0f * cM_ssin(yaw), alink->current.pos.y,
            alink->current.pos.z + 190.0f * cM_scos(yaw));
-  csXyz ang(s16(0xFF0A), s16(yaw + 0x8000), 0);
+  csXyz ang(static_cast<s16>(0xFF0A), static_cast<s16>(yaw + 0x8000), 0);
   const fpc_ProcID id =
       ::fopAcM_create(::fpcNm_Obj_SwChain_e, 0x00020A7C, &pos,
                       fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
-  ::zm::Dev("lab swchain: spawned {} at ({:.0f}, {:.0f}, {:.0f})", int(id),
-            pos.x, pos.y, pos.z);
+  ::zm::Dev("lab swchain: spawned {} at ({:.0f}, {:.0f}, {:.0f})",
+            static_cast<int>(id), pos.x, pos.y, pos.z);
 }

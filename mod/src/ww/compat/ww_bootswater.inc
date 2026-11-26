@@ -102,11 +102,13 @@ void ZmHotSpringHeal(daPy_lk_c* b, ::daAlink_c* a) {
       fopAcM_GetName(::dComIfG_Bgsp().GetActorPointer(b->mAcch.m_wtr)) ==
           ::fpcNm_Obj_Onsen_e;
   if (!in) {
-    a->mHotspringRecoverTimer = u8(a->mpHIO->mBasic.m.mHotspringRecoverTime);
+    a->mHotspringRecoverTimer =
+        static_cast<u8>(a->mpHIO->mBasic.m.mHotspringRecoverTime);
   } else if (a->mHotspringRecoverTimer != 0) {
     --a->mHotspringRecoverTimer;
   } else {
-    a->mHotspringRecoverTimer = u8(a->mpHIO->mBasic.m.mHotspringRecoverTime);
+    a->mHotspringRecoverTimer =
+        static_cast<u8>(a->mpHIO->mBasic.m.mHotspringRecoverTime);
     ::dComIfGp_setItemLifeCount(1.0f, 1);
   }
 }
@@ -196,7 +198,7 @@ void ZmBootsWaterPre(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   // handed back from TP's swim procs (TP ran Link the frames before:
   // ZmPuppetLeave made it a fall): TP's swim sink goes on
-  const u32 now = u32(::g_Counter.mTimer);
+  const u32 now = static_cast<u32>(::g_Counter.mTimer);
   const bool back = s_zm_last_pre != 0 && now - s_zm_last_pre > 1;
   s_zm_last_pre = now;
   if (a != nullptr && back && ZmWaterHeavy(b) && ZmDeepWater(b) &&
@@ -208,7 +210,7 @@ void ZmBootsWaterPre(daPy_lk_c* b) {
     s_zm_sink_steer = true;
     ::zm::Dev(
         "boots: back from TP's swim proc {:#x} - TP's swim sink (steered)",
-        int(a->mProcID));
+        static_cast<int>(a->mProcID));
   }
   if (!zm_boots_water(b) || a == nullptr) {
     s_zm_sink_steer = false;
@@ -271,7 +273,7 @@ void ZmBootsWaterPre(daPy_lk_c* b) {
       const s16 was = b->shape_angle.y;
       cLib_addCalcAngleS(&b->shape_angle.y, b->m34E8, sw.mUnderwaterTurnRate,
                          sw.mUnderwaterMaxTurn, sw.mUnderwaterMinTurn);
-      add = 3.0f * stick * cM_scos(s16(b->shape_angle.y - was));
+      add = 3.0f * stick * cM_scos(static_cast<s16>(b->shape_angle.y - was));
       cLib_addCalcAngleS(&b->current.angle.y, b->shape_angle.y, 2, 0x2000,
                          0x1000);
     }
@@ -305,8 +307,9 @@ void ZmBootsWaterFrame(daPy_lk_c* b) {
   if (kDevFallTraceOn && !b->mAcch.ChkGroundHit()) {
     ::zm::Dev(
         "fall: proc {} y {:.1f} speed.y {:.2f} gravity {:.2f} maxFall {:.2f} waterWalk {} heavy {}",
-        int(b->mCurProc), b->current.pos.y, b->speed.y, b->gravity,
-        b->maxFallSpeed, int(zm_boots_water(b)), int(b->checkHeavyStateOn()));
+        static_cast<int>(b->mCurProc), b->current.pos.y, b->speed.y, b->gravity,
+        b->maxFallSpeed, static_cast<int>(zm_boots_water(b)),
+        static_cast<int>(b->checkHeavyStateOn()));
   }
   ZmHotSpringHeal(b, a);
   bool heavy = ZmWaterHeavy(b);
@@ -316,10 +319,12 @@ void ZmBootsWaterFrame(daPy_lk_c* b) {
       (b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) || s_zm_water_in)) {
     ::zm::Dev(
         "boots: water {:.0f} feet {:.0f} head {:.0f} in {} heavy {} under {} air {}/{} proc {} steer {} speed {:.1f}",
-        b->mWaterY, b->current.pos.y, b->mHeadTopPos.y, int(s_zm_water_in),
-        int(heavy), int(b->mWaterY > b->mHeadTopPos.y),
-        int(::dComIfGp_getNowOxygen()), int(::dComIfGp_getOxygen()),
-        int(b->mCurProc), int(s_zm_sink_steer), b->mNormalSpeed);
+        b->mWaterY, b->current.pos.y, b->mHeadTopPos.y,
+        static_cast<int>(s_zm_water_in), static_cast<int>(heavy),
+        static_cast<int>(b->mWaterY > b->mHeadTopPos.y),
+        static_cast<int>(::dComIfGp_getNowOxygen()),
+        static_cast<int>(::dComIfGp_getOxygen()), static_cast<int>(b->mCurProc),
+        static_cast<int>(s_zm_sink_steer), b->mNormalSpeed);
   }
   // the boots button while he sinks: off at once (TP, off the ground:
   // checkNextActionSwim -> checkNextActionFromButton -> ITEM_PROC_SET_HVYBOOTS
@@ -466,7 +471,7 @@ void ZmLavaCheck(daPy_lk_c* b) {
     return;
   }
   ::zm::Dev("lava: into it (material {}, void {}) - TP's lava", att0,
-            int(void_flag));
+            static_cast<int>(void_flag));
   if (att0 == 6) {
     if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
       a->current.pos = a->old.pos = a->field_0x3834 = b->current.pos;

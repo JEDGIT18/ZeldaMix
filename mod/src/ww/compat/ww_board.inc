@@ -215,7 +215,7 @@ void ZmBoardFrame(daPy_lk_c* b) {
       b->mAcch.m_gnd.ClearPi();
       b->mAcch.ClrGroundHit();
       b->mAcch.m_ground_h = -G_CM3D_F_INF;
-      b->shape_angle.y = b->current.angle.y = s16(yaw * 182.044f);
+      b->shape_angle.y = b->current.angle.y = static_cast<s16>(yaw * 182.044f);
       ::zm::Dev("lab: ice leaf spot ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
     }
   }
@@ -223,21 +223,22 @@ void ZmBoardFrame(daPy_lk_c* b) {
   // there, 3 ridden)
   {
     static int s_mode = -1;
-    if (::daObjIceLeaf_c* lf =
-            (::daObjIceLeaf_c*)::fopAcM_SearchByName(::fpcNm_Obj_IceLeaf_e)) {
-      if (int(lf->mMode) != s_mode) {
+    if (::daObjIceLeaf_c* lf = static_cast<::daObjIceLeaf_c*>(
+            ::fopAcM_SearchByName(::fpcNm_Obj_IceLeaf_e))) {
+      if (static_cast<int>(lf->mMode) != s_mode) {
         s_mode = lf->mMode;
         ::zm::Dev(
             "board: ice leaf mode {} action {} at ({:.0f}, {:.0f}, {:.0f}), Link {:.0f} away",
-            s_mode, int(lf->mAction), lf->current.pos.x, lf->current.pos.y,
-            lf->current.pos.z, lf->current.pos.abs(b->current.pos));
+            s_mode, static_cast<int>(lf->mAction), lf->current.pos.x,
+            lf->current.pos.y, lf->current.pos.z,
+            lf->current.pos.abs(b->current.pos));
         // lab: ZM_DEV_ICELEAF=2 - once it lies there, he is put 100 in front of
         // it, facing it
         static const bool kNear = std::getenv("ZM_DEV_ICELEAF") &&
                                   std::getenv("ZM_DEV_ICELEAF")[0] >= '2';
         if (kNear && s_mode == ::daObjIceLeaf_c::MODE_PLAYER_WAIT_e) {
-          const s16 ang =
-              s16(cLib_targetAngleY(&lf->current.pos, &b->current.pos));
+          const s16 ang = static_cast<s16>(
+              cLib_targetAngleY(&lf->current.pos, &b->current.pos));
           cXyz p(lf->current.pos.x + 100.0f * cM_ssin(ang),
                  lf->current.pos.y + 30.0f,
                  lf->current.pos.z + 100.0f * cM_scos(ang));
@@ -246,7 +247,8 @@ void ZmBoardFrame(daPy_lk_c* b) {
           b->mAcch.m_gnd.ClearPi();
           b->mAcch.ClrGroundHit();
           b->mAcch.m_ground_h = -G_CM3D_F_INF;
-          b->shape_angle.y = b->current.angle.y = s16(ang + 0x8000);
+          b->shape_angle.y = b->current.angle.y =
+              static_cast<s16>(ang + 0x8000);
           ::zm::Dev("lab: put by the ice leaf");
         }
       }
@@ -302,7 +304,7 @@ bool ZmPuppetBoard(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
     if (++s_n == 30 &&
         std::sscanf(s_bp, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) == 4) {
       a->current.pos = a->old.pos = p;
-      a->shape_angle.y = a->current.angle.y = s16(yaw * 182.044f);
+      a->shape_angle.y = a->current.angle.y = static_cast<s16>(yaw * 182.044f);
       ::zm::Dev("lab: board put at ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
     }
   }
@@ -380,7 +382,7 @@ bool ZmPuppetBoard(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   }
   f = f + (1.0f - f) * s_bd_crouch;
   if (s_bd_land > 0) {  // down to the crouch and back up over 10 frames
-    const f32 t = f32(s_bd_land) / 10.0f;
+    const f32 t = static_cast<f32>(s_bd_land) / 10.0f;
     f = f + (1.0f - f) * std::sin(t * 3.1415926f);
     --s_bd_land;
   }
@@ -457,7 +459,7 @@ bool ZmBoardTpVoice(u32 tp_voice) {
   if (a->mProcID == ::daAlink_c::PROC_BOARD_CUT && v <= 1) {
     s_bd_reswing = true;
   }
-  b->voiceStart(u32(v));
+  b->voiceStart(static_cast<u32>(v));
   ::zm::Dev("board: TP voice {:#x} -> WW voice {}", tp_voice, v);
   return true;
 }

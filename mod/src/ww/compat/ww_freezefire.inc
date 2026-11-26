@@ -71,9 +71,9 @@ void ZmFreezeTintTune() {
   if (const char* t = std::getenv("ZM_DEV_FREEZETINT")) {
     int r, g, bl;
     if (std::sscanf(t, "%d,%d,%d", &r, &g, &bl) == 3) {
-      g_zm_freeze_tint[0] = s16(r);
-      g_zm_freeze_tint[1] = s16(g);
-      g_zm_freeze_tint[2] = s16(bl);
+      g_zm_freeze_tint[0] = static_cast<s16>(r);
+      g_zm_freeze_tint[1] = static_cast<s16>(g);
+      g_zm_freeze_tint[2] = static_cast<s16>(bl);
     }
   }
 }
@@ -185,10 +185,10 @@ void ZmFreezeApplyTint() {
   if (s_frozen_look) {
     want = {g_zm_freeze_tint[0], g_zm_freeze_tint[1], g_zm_freeze_tint[2], 0};
   } else if (s_ice_wait > 0) {
-    const f32 t = f32(s_ice_wait) / f32(kFreezeTime);
-    want = {s16(g_zm_freeze_tint[0] * t * 0.5f),
-            s16(g_zm_freeze_tint[1] * t * 0.5f),
-            s16(g_zm_freeze_tint[2] * t * 0.5f), 0};
+    const f32 t = static_cast<f32>(s_ice_wait) / static_cast<f32>(kFreezeTime);
+    want = {static_cast<s16>(g_zm_freeze_tint[0] * t * 0.5f),
+            static_cast<s16>(g_zm_freeze_tint[1] * t * 0.5f),
+            static_cast<s16>(g_zm_freeze_tint[2] * t * 0.5f), 0};
   }
   a->tevStr.TevColor = want;
   s_tint = want;
@@ -210,7 +210,7 @@ BOOL daPy_lk_c::procZmFreeze_init(s16 dir) {
   commonProcInit(daPyProc_ZM_FREEZE_e);
   mDamageWaitTimer = m_HIO->mDam.m.field_0x0;
   // WW procDamage_init's pose toward the blow
-  const s16 rel = s16(dir - shape_angle.y);
+  const s16 rel = static_cast<s16>(dir - shape_angle.y);
   const int direction = getDirectionFromAngle(rel);
   daPy_ANM anm;
   if (direction == DIR_BACKWARD) {
@@ -239,7 +239,8 @@ BOOL daPy_lk_c::procZmFreeze_init(s16 dir) {
   ZmFreezeSmoke(this);
   offNoResetFlg0(daPyFlg0_UNK2);
   ::zm::Dev("freeze: frozen (anm {:#x}, pushed toward {:#x} rel {:#x})",
-            int(anm), int(u16(dir)), int(u16(rel)));
+            static_cast<int>(anm), static_cast<int>(static_cast<u16>(dir)),
+            static_cast<int>(static_cast<u16>(rel)));
   return TRUE;
 }
 
@@ -270,7 +271,8 @@ BOOL daPy_lk_c::procZmFreeze() {
   if (mItemTrigger & (BTN_A | BTN_B)) {
     mProcVar0.m34D0 -= 2;
   }
-  if (mStickDistance > 0.05f && std::abs(s16(m34DC - s_prev_stick)) > 0x1000) {
+  if (mStickDistance > 0.05f &&
+      std::abs(static_cast<s16>(m34DC - s_prev_stick)) > 0x1000) {
     mProcVar0.m34D0 -= 2;
   }
   s_prev_stick = m34DC;
@@ -291,7 +293,8 @@ BOOL daPy_lk_c::procZmFreeze() {
     mProcVar6.m3570 = 2;
     // (TP: its invincibility ran out while he was frozen)
     mDamageWaitTimer = 0;
-    ::zm::Dev("freeze: broke free after {} frames", int(mProcVar1.m34D2));
+    ::zm::Dev("freeze: broke free after {} frames",
+              static_cast<int>(mProcVar1.m34D2));
     mProcVar1.m34D2 = 0;
   }
   return TRUE;
@@ -310,7 +313,8 @@ BOOL zm_freeze_check(daPy_lk_c* b) {
   s16 angle = 0;
   const int kind = ZmFreezePoly(b, &angle);
   if (kind == 0) {
-    s_ice_wait = s_ice_wait > 3 ? s16(s_ice_wait - 3) : s16(0);
+    s_ice_wait =
+        s_ice_wait > 3 ? static_cast<s16>(s_ice_wait - 3) : static_cast<s16>(0);
     return FALSE;
   }
   if (++s_ice_wait < kFreezeTime) {
@@ -324,7 +328,7 @@ BOOL zm_freeze_check(daPy_lk_c* b) {
   g_zm_ice_damage = false;
   ::zm::Dev("freeze: on TP's freezing ice ({}) {} frames",
             kind == 1 ? "floor" : (kind == 2 ? "wall" : "wall, blown back"),
-            int(kFreezeTime));
+            static_cast<int>(kFreezeTime));
   if (kind == 3 || (kind == 2 && !b->mAcch.ChkGroundHit())) {
     // TP procCoLargeDamageInit(-5, TRUE, .., 1): blown back from the wall,
     // frozen
@@ -388,9 +392,10 @@ void ZmFreezeFrame(daPy_lk_c* b) {
       ++s_t % 360 == 0) {
     ::zm::Dev("freeze: dev ice blow");
     if (kDevFreezeOn == 2) {
-      b->shape_angle.y = b->current.angle.y = s16(b->shape_angle.y + 0x8000);
+      b->shape_angle.y = b->current.angle.y =
+          static_cast<s16>(b->shape_angle.y + 0x8000);
     }
-    b->procZmFreeze_init(s16(b->shape_angle.y + 0x8000));
+    b->procZmFreeze_init(static_cast<s16>(b->shape_angle.y + 0x8000));
   }
 }
 
@@ -519,5 +524,5 @@ void WwLabFreezefire(::daAlink_c* alink) {
       ::fopAcM_create(fpcNm_Obj_FirePillar_e, 0xFFFFFFFFu, &pos,
                       ::fopAcM_GetRoomNo(alink), &ang, &scale, -1);
   ::zm::Dev("lab: fire column spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
-            int(id), pos.x, pos.y, pos.z);
+            static_cast<int>(id), pos.x, pos.y, pos.z);
 }

@@ -24,7 +24,7 @@ void WwLabSwhit0(daAlink_c* alink) {
     }
     ::fopAcIt_Judge(
         [](void* ac, void*) -> void* {
-          fopAc_ac_c* a = (fopAc_ac_c*)ac;
+          fopAc_ac_c* a = reinterpret_cast<fopAc_ac_c*>(ac);
           if (fopAcM_GetName(a) != fpcNm_SWHIT0_e) {
             return nullptr;
           }
@@ -35,7 +35,8 @@ void WwLabSwhit0(daAlink_c* alink) {
             ::zm::Dev(
                 "lab: hit switch at ({:.0f}, {:.0f}, {:.0f}) HIT by {:#x} (action {}, switch {:#x} {})",
                 a->current.pos.x, a->current.pos.y, a->current.pos.z,
-                at ? u32(at->GetAtType()) : 0u, int(sw->mAction), sw->getSwNo(),
+                at ? static_cast<u32>(at->GetAtType()) : 0u,
+                static_cast<int>(sw->mAction), sw->getSwNo(),
                 ::fopAcM_isSwitch(a, sw->getSwNo()) ? "on" : "off");
             s_quiet = 60;
           }
@@ -60,18 +61,18 @@ void WwLabSwhit0(daAlink_c* alink) {
     const s16 yaw = alink->shape_angle.y;
     // how far in front (default 250)
     const char* dv = std::getenv("ZM_DEV_SWHIT_DIST");
-    const f32 dist = dv ? f32(std::atoi(dv)) : 250.0f;
+    const f32 dist = dv ? static_cast<f32>(std::atoi(dv)) : 250.0f;
     cXyz pos(alink->current.pos.x + dist * cM_ssin(yaw),
              alink->current.pos.y - 30.0f,
              alink->current.pos.z + dist * cM_scos(yaw));
-    csXyz ang(0, s16(yaw + 0x8000), 0);
+    csXyz ang(0, static_cast<s16>(yaw + 0x8000), 0);
     const u32 param = 0x80FFFF7Eu;  // type 2, no timer, no event, switch 0x7E
     // (argument != 0: no model)
     s_id = ::fopAcM_create(fpcNm_SWHIT0_e, param, &pos, fopAcM_GetRoomNo(alink),
                            &ang, nullptr, 0);
     ::zm::Dev(
         "lab: hit switch spawned (proc id {}, param {:#x}) at ({:.0f}, {:.0f}, {:.0f})",
-        int(s_id), param, pos.x, pos.y, pos.z);
+        static_cast<int>(s_id), param, pos.x, pos.y, pos.z);
     return;
   }
   daSwhit0_c* sw = static_cast<daSwhit0_c*>(::fopAcM_SearchByID(s_id));
@@ -82,7 +83,8 @@ void WwLabSwhit0(daAlink_c* alink) {
   if (sw->mHitWaitTimer > s_timer) {
     cCcD_Obj* at = sw->mSph.GetTgHitObj();
     ::zm::Dev("lab: hit switch HIT by {:#x} (action {})",
-              at ? u32(at->GetAtType()) : 0u, int(sw->mAction));
+              at ? static_cast<u32>(at->GetAtType()) : 0u,
+              static_cast<int>(sw->mAction));
   }
   s_timer = sw->mHitWaitTimer;
 }

@@ -16,10 +16,10 @@ alignas(16) u8 g_zm_kui_mem[sizeof(fopAc_ac_c)];
 fopAc_ac_c* ZmKui() {
   static fopAc_ac_c* s_kui = [] {
     std::memset(g_zm_kui_mem, 0, sizeof(g_zm_kui_mem));
-    fopAc_ac_c* a = (fopAc_ac_c*)g_zm_kui_mem;
-    base_process_class* p = (base_process_class*)a;
+    fopAc_ac_c* a = reinterpret_cast<fopAc_ac_c*>(g_zm_kui_mem);
+    base_process_class* p = static_cast<base_process_class*>(a);
     p->name = p->profname = fpcNm_KUI_e;
-    p->id = fpc_ProcID(0x7E7E0000);
+    p->id = static_cast<fpc_ProcID>(0x7E7E0000);
     fopAcM_SetParam(a, 0x00FF0000);
     a->scale.set(1.0f, 1.0f, 1.0f);
     return a;
@@ -125,7 +125,8 @@ void ZmGrappleSteal(fopAc_ac_c* e) {
   u8 enemy_id = 0;
   const int count = ZmStealKind(e, &enemy_id);
   if (count == 0) {
-    ::zm::Dev("grapple hit: {:#x} (nothing to steal)", u32(fopAcM_GetName(e)));
+    ::zm::Dev("grapple hit: {:#x} (nothing to steal)",
+              static_cast<u32>(fopAcM_GetName(e)));
     return;
   }
   ZmStolen* s = nullptr;
@@ -137,10 +138,11 @@ void ZmGrappleSteal(fopAc_ac_c* e) {
   if (s == nullptr) {
     s = &g_zm_stolen[g_zm_stolen_next++ % 32];
     s->id = fopAcM_GetID(e);
-    s->left = u8(count);
+    s->left = static_cast<u8>(count);
   }
   if (s->left == 0) {
-    ::zm::Dev("grapple hit: {:#x} (stolen out)", u32(fopAcM_GetName(e)));
+    ::zm::Dev("grapple hit: {:#x} (stolen out)",
+              static_cast<u32>(fopAcM_GetName(e)));
     return;
   }
   --s->left;
@@ -148,7 +150,8 @@ void ZmGrappleSteal(fopAc_ac_c* e) {
       enemy_id, &e->current.pos, -1, fopAcM_GetRoomNo(e), nullptr, nullptr,
       nullptr, nullptr);
   ::zm::Dev("grapple steal: {:#x} enemy id {} -> item proc {:#x}, {} left",
-            u32(fopAcM_GetName(e)), int(enemy_id), u32(item), int(s->left));
+            static_cast<u32>(fopAcM_GetName(e)), static_cast<int>(enemy_id),
+            static_cast<u32>(item), static_cast<int>(s->left));
 }
 }  // namespace
 
@@ -193,17 +196,17 @@ void ZmGrappleLab() {
     s_target.set(b->current.pos.x + s_dist * cM_ssin(yaw),
                  b->current.pos.y + s_up,
                  b->current.pos.z + s_dist * cM_scos(yaw));
-    csXyz ang(0, s16(yaw + 0x8000), 0);
+    csXyz ang(0, static_cast<s16>(yaw + 0x8000), 0);
     const fpc_ProcID id =
         ::fopAcM_create(::fpcNm_Obj_HsTarget_e, 0xFFFFFFF0, &s_target,
                         fopAcM_GetRoomNo(b), &ang, nullptr, -1);
     ::zm::Dev("lab: grapple target (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
-              int(id), s_target.x, s_target.y, s_target.z);
+              static_cast<int>(id), s_target.x, s_target.y, s_target.z);
     // dist 0: probe for walls instead (16 rays at chest height: distance, TP
     // att0)
     if (s_dist <= 0.0f) {
       for (int i = 0; i < 16; ++i) {
-        const s16 y = s16(i * 0x1000);
+        const s16 y = static_cast<s16>(i * 0x1000);
         cXyz a = b->current.pos + cXyz(0.0f, 80.0f, 0.0f);
         cXyz e = a + cXyz(3000.0f * cM_ssin(y), 0.0f, 3000.0f * cM_scos(y));
         static ::dBgS_ObjLinChk s_lin;
@@ -212,7 +215,7 @@ void ZmGrappleLab() {
           const cXyz c = s_lin.GetCross();
           ::zm::Dev(
               "lab: probe yaw {:#06x}: BG {:.0f} at ({:.0f}, {:.0f}, {:.0f}) TP att0 {}",
-              u16(y), (c - a).abs(), c.x, c.y, c.z,
+              static_cast<u16>(y), (c - a).abs(), c.x, c.y, c.z,
               ::dComIfG_Bgsp().GetPolyAtt0(s_lin));
         }
       }
@@ -229,12 +232,13 @@ void ZmGrappleLab() {
     const cXyz want = s_target - cXyz(0.0f, 20.0f, 0.0f) - eye;
     const cXyz have = *fopCamM_GetCenter_p(cam) - eye;
     const s16 d_yaw =
-        s16(cM_atan2s(want.x, want.z) - cM_atan2s(have.x, have.z));
-    const s16 d_pitch =
-        s16(cM_atan2s(want.y, want.absXZ()) - cM_atan2s(have.y, have.absXZ()));
-    b->shape_angle.y = b->current.angle.y = s16(b->shape_angle.y + d_yaw / 2);
+        static_cast<s16>(cM_atan2s(want.x, want.z) - cM_atan2s(have.x, have.z));
+    const s16 d_pitch = static_cast<s16>(cM_atan2s(want.y, want.absXZ()) -
+                                         cM_atan2s(have.y, have.absXZ()));
+    b->shape_angle.y = b->current.angle.y =
+        static_cast<s16>(b->shape_angle.y + d_yaw / 2);
     // (WW: positive = looking down)
-    b->mBodyAngle.x = s16(b->mBodyAngle.x - d_pitch / 2);
+    b->mBodyAngle.x = static_cast<s16>(b->mBodyAngle.x - d_pitch / 2);
     g_zm_aim_pitch_set = b->mBodyAngle.x;
   } else if (s_aim) {
     g_zm_aim_pitch_set = 0x7FFF;
@@ -258,9 +262,12 @@ void ZmHimo2Trace(himo2_class* h) {
   }
   ::zm::Dev(
       "grapple hook state {} -> {} at {:.0f} from his hand (target {:.0f} away) | at hit {:#x} | acch wall {} roof {} ground {} (TP att0 {})",
-      int(s_last), int(h->m02DC), d.abs(), (h->m2524 - h->m02EC[0]).abs(),
-      hit ? u32(fopAcM_GetName(hit)) : 0u, int(h->m2574.ChkWallHit()),
-      int(h->m2574.ChkRoofHit()), int(h->m2574.ChkGroundHit()), att0);
+      static_cast<int>(s_last), static_cast<int>(h->m02DC), d.abs(),
+      (h->m2524 - h->m02EC[0]).abs(),
+      hit ? static_cast<u32>(fopAcM_GetName(hit)) : 0u,
+      static_cast<int>(h->m2574.ChkWallHit()),
+      static_cast<int>(h->m2574.ChkRoofHit()),
+      static_cast<int>(h->m2574.ChkGroundHit()), att0);
   if (s_last == 0 && h->m02DC == 2) {  // the throw: how far the BG is along it
     cXyz a = h->m02EC[0], dir = h->m2524 - a;
     cXyz b = a + dir * (3000.0f / std::max(dir.abs(), 1.0f));

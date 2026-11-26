@@ -65,7 +65,8 @@ void WwLabCannon(::daAlink_c* alink) {
       const cXyz d = t - b->current.pos;
       const f32 up = d.y - 51.4f - 41.1f;  // (from about his eyes)
       b->shape_angle.y = b->current.angle.y = cM_atan2s(d.x, d.z);
-      b->mBodyAngle.x = s16(-cM_atan2s(up, std::sqrt(d.x * d.x + d.z * d.z)));
+      b->mBodyAngle.x =
+          static_cast<s16>(-cM_atan2s(up, std::sqrt(d.x * d.x + d.z * d.z)));
       // (zm_calc_subject_angle keeps its own pitch)
       g_zm_aim_pitch_set = b->mBodyAngle.x;
     } else {
@@ -97,10 +98,10 @@ void WwLabCannon(::daAlink_c* alink) {
     } f{std::atoi(s_on + 4), nullptr};
     ::fopAcIt_Judge(
         [](void* ac, void* d) -> void* {
-          F* f = (F*)d;
-          fopAc_ac_c* a = (fopAc_ac_c*)ac;
+          F* f = reinterpret_cast<F*>(d);
+          fopAc_ac_c* a = reinterpret_cast<fopAc_ac_c*>(ac);
           if (fopAcM_GetName(a) == ::fpcNm_NPC_TOBY_e &&
-              int(fopAcM_GetParam(a) & 0xFF) == f->type) {
+              static_cast<int>(fopAcM_GetParam(a) & 0xFF) == f->type) {
             f->a = a;
           }
           return nullptr;
@@ -114,7 +115,7 @@ void WwLabCannon(::daAlink_c* alink) {
              f.a->current.pos.z + 140.0f * cM_scos(ang));
       b->current.pos = b->old.pos = p;
       alink->current.pos = alink->old.pos = p;
-      b->shape_angle.y = b->current.angle.y = s16(ang + 0x8000);
+      b->shape_angle.y = b->current.angle.y = static_cast<s16>(ang + 0x8000);
       ::zm::Dev(
           "lab cannon: in front of Fyer type {} at ({:.0f}, {:.0f}, {:.0f})",
           f.type, f.a->current.pos.x, f.a->current.pos.y, f.a->current.pos.z);
@@ -157,7 +158,7 @@ void zm_hook_bg_carry(const cBgS_PolyInfo& poly) {
   ::fopAcM_OnStatus(a, ::fopAcStts_HOOK_CARRY_NOW_e);
   s_hook_bg_carry = fopAcM_GetID(a);
   ::zm::Dev("hookshot: stuck in moving BG of profile {:#x} (hook carried)",
-            int(fopAcM_GetName(a)));
+            static_cast<int>(fopAcM_GetName(a)));
 }
 
 // Each frame (his own and TP's events): TP lets go once its Clawshot is no
@@ -193,7 +194,8 @@ void ZmHookBgCarryFrame(daPy_lk_c* b, bool puppet) {
     keep = !puppet && b != nullptr &&
            b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e;
   } else if (!puppet && b != nullptr) {
-    daHookshot_c* hs = (daHookshot_c*)b->mActorKeepEquip.getActor();
+    daHookshot_c* hs =
+        static_cast<daHookshot_c*>(b->mActorKeepEquip.getActor());
     keep = b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e ||
            b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e ||
            b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e ||
@@ -221,8 +223,8 @@ void ZmCannonEventTrace(::daAlink_c* tp) {
   if ((name && s_last != name) || hidden != s_hidden) {
     ::zm::Dev(
         "event run: {} | TP Link hidden {} proc {:#x} pos ({:.0f}, {:.0f}, {:.0f})",
-        name ? name : "?", hidden, int(tp->mProcID), tp->current.pos.x,
-        tp->current.pos.y, tp->current.pos.z);
+        name ? name : "?", hidden, static_cast<int>(tp->mProcID),
+        tp->current.pos.x, tp->current.pos.y, tp->current.pos.z);
     s_last = name ? name : "";
     s_hidden = hidden;
   }
@@ -421,14 +423,15 @@ BOOL daPy_lk_c::procZmRollJump() {
     return procFall_init(0, 4.0f);
   }
   const s16 old = shape_angle.x;
-  shape_angle.x = s16(shape_angle.x + kTpRollSpin);
+  shape_angle.x = static_cast<s16>(shape_angle.x + kTpRollSpin);
   if (old < 0 && shape_angle.x >= 0) {
     seStartOnlyReverb(JA_SE_LK_JUMP_FLOWER_OUT);
   }
-  cLib_chaseF(
-      &s_rj.add,
-      mStickDistance * cM_scos(s16(m34E8 - shape_angle.y)) * kTpRollAddSpeed,
-      kTpRollAccel);
+  cLib_chaseF(&s_rj.add,
+              mStickDistance *
+                  cM_scos(static_cast<s16>(m34E8 - shape_angle.y)) *
+                  kTpRollAddSpeed,
+              kTpRollAccel);
   mNormalSpeed = s_rj.base + s_rj.add;
   return TRUE;
 }

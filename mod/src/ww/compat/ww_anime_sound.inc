@@ -16,7 +16,7 @@ class JAIZelAnime {
     u32 i = 0;
     if (mpData) {
       mDataCounter = 0;
-      mDataCounterInc = s32(direction);
+      mDataCounterInc = static_cast<s32>(direction);
       for (; i < count(); ++i) {
         if (startFrame(i) >= loop_end) {
           break;
@@ -24,14 +24,14 @@ class JAIZelAnime {
       }
       if (mDataCounterInc == 1) {
         mDataCounter = 0;
-        mDataCounterLimit = s32(i);
+        mDataCounterLimit = static_cast<s32>(i);
         mCurrentTime = 0.0f;
         mLoopCount = 0;
       } else {
-        mDataCounter = s32(i);
+        mDataCounter = static_cast<s32>(i);
         mDataCounterLimit = 0;
         mCurrentTime = 0.0f;
-        mLoopCount = u32(-1);
+        mLoopCount = static_cast<u32>(-1);
       }
     }
     for (Slot& s : mSlots) {
@@ -65,7 +65,7 @@ class JAIZelAnime {
     mPos = pos;
     mMapInfo = mtrl_snd_id & 0x00FFFFFF;
     mReverb = reverb;
-    const s32 entries = s32(count());
+    const s32 entries = static_cast<s32>(count());
     for (Slot& s : mSlots) {
       if (s.sound && !::zm::WwSeAlive(s.sound)) {
         s.sound = 0;
@@ -81,7 +81,7 @@ class JAIZelAnime {
       }
       mDataCounter = fwd ? mDataCounterLimit : entries - 1;
       mCurrentTime = current_frame;
-      if (mLoopCount < 256 || mLoopCount == u32(-1)) {
+      if (mLoopCount < 256 || mLoopCount == static_cast<u32>(-1)) {
         mLoopCount++;
       }
     }
@@ -160,7 +160,8 @@ class JAIZelAnime {
 
   // JAIAnimeSoundData / JAIAnimeFrameSoundData, read big-endian
   static u32 be32(const u8* p) {
-    return u32(p[0]) << 24 | u32(p[1]) << 16 | u32(p[2]) << 8 | p[3];
+    return static_cast<u32>(p[0]) << 24 | static_cast<u32>(p[1]) << 16 |
+           static_cast<u32>(p[2]) << 8 | p[3];
   }
   static f32 bef(const u8* p) {
     const u32 b = be32(p);
@@ -168,7 +169,7 @@ class JAIZelAnime {
     std::memcpy(&f, &b, 4);
     return f;
   }
-  u32 count() const { return u32(mpData[0]) << 8 | mpData[1]; }
+  u32 count() const { return static_cast<u32>(mpData[0]) << 8 | mpData[1]; }
   const u8* entry(u32 i) const { return mpData + 8 + 0x20 * i; }
   u32 soundId(u32 i) const { return be32(entry(i)); }
   f32 startFrame(u32 i) const { return bef(entry(i) + 4); }
@@ -176,10 +177,10 @@ class JAIZelAnime {
   f32 pitch(u32 i) const { return bef(entry(i) + 0xC); }
   u32 flags(u32 i) const { return be32(entry(i) + 0x10); }
   u8 volume(u32 i) const { return entry(i)[0x14]; }
-  s8 pitchFactor(u32 i) const { return s8(entry(i)[0x15]); }
+  s8 pitchFactor(u32 i) const { return static_cast<s8>(entry(i)[0x15]); }
   u8 loopCount(u32 i) const { return entry(i)[0x16]; }
   u8 panning(u32 i) const { return entry(i)[0x17]; }
-  s8 volumeFactor(u32 i) const { return s8(entry(i)[0x18]); }
+  s8 volumeFactor(u32 i) const { return static_cast<s8>(entry(i)[0x18]); }
 
   // tww JAIZelAnime::startAnimSound (the scene/stream checks have no TP
   // counterpart)
@@ -218,7 +219,7 @@ class JAIZelAnime {
 
   // tww JAIAnimeSound::playActorAnimSound
   void play(f32 speed) {
-    const u32 e = u32(mDataCounter);
+    const u32 e = static_cast<u32>(mDataCounter);
     u32 i = 0;
     for (; i < 8; ++i) {
       if (!mSlots[i].playing) {
@@ -262,13 +263,13 @@ class JAIZelAnime {
     }
     if (volumeFactor(e) != 0) {
       if (::zm::WwSeId(sound) == JA_SE_LK_HOFUKU) {
-        v = speed < 1.2f ? 0 : int((speed - 1.2f) * 35.0f);
+        v = speed < 1.2f ? 0 : static_cast<int>((speed - 1.2f) * 35.0f);
       } else {
-        v += int(volumeFactor(e) * 2.0f * (speed - 1.0f));
+        v += static_cast<int>(volumeFactor(e) * 2.0f * (speed - 1.0f));
       }
       v = v > 127 ? 127 : v < 0 ? 0 : v;
     }
-    ::zm::WwSeSet(sound, u8(v) / 127.0f, p, -1.0f);
+    ::zm::WwSeSet(sound, static_cast<u8>(v) / 127.0f, p, -1.0f);
   }
 
   // tww JAIAnimeSound's slots and play state, named after tww's fields.

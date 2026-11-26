@@ -20,13 +20,14 @@ void WwLabPushblock(::daAlink_c* alink) {
              alink->current.pos.z + 200.0f * cM_scos(alink->shape_angle.y));
     // angle z = no path (0xFF), no second switch
     csXyz ang(0, alink->shape_angle.y, -1);
-    const u32 param = 0x0000FFFFu | (u32(std::atoi(v) & 0xF) << 24);
+    const u32 param =
+        0x0000FFFFu | (static_cast<u32>(std::atoi(v) & 0xF) << 24);
     const fpc_ProcID id =
         ::fopAcM_create(::fpcNm_Obj_Movebox_e, param, &pos,
                         fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
     ::zm::Dev(
         "lab: push block spawned (proc id {}, param {:#x}) at ({:.0f}, {:.0f}, {:.0f})",
-        int(id), param, pos.x, pos.y, pos.z);
+        static_cast<int>(id), param, pos.x, pos.y, pos.z);
   }
   static const bool kDevPushBlockOn =
       std::getenv("ZM_DEV_PUSHBLOCK") != nullptr;
@@ -49,12 +50,13 @@ void WwLabPushblock(::daAlink_c* alink) {
   } ctx{alink};
   ::fopAcIt_Judge(
       [](void* ac, void* data) -> void* {
-        ::fopAc_ac_c* a = (::fopAc_ac_c*)ac;
+        ::fopAc_ac_c* a = reinterpret_cast<::fopAc_ac_c*>(ac);
         const s16 name = ::fopAcM_GetName(a);
         if (name != ::fpcNm_Obj_Movebox_e && name != ::fpcNm_Obj_IceBlock_e) {
           return nullptr;
         }
-        if (a->current.pos.abs(((Ctx*)data)->link->current.pos) > 800.0f) {
+        if (a->current.pos.abs(
+                (reinterpret_cast<Ctx*>(data))->link->current.pos) > 800.0f) {
           return nullptr;
         }
         Blk* slot = nullptr;
@@ -76,13 +78,13 @@ void WwLabPushblock(::daAlink_c* alink) {
           }
           *slot = {::fopAcM_GetID(a), a->current.pos};
           ::zm::Dev("pushblock: block {:#x} at ({:.0f}, {:.0f}, {:.0f})",
-                    int(name), a->current.pos.x, a->current.pos.y,
+                    static_cast<int>(name), a->current.pos.x, a->current.pos.y,
                     a->current.pos.z);
           return nullptr;
         }
         if (slot->pos.abs(a->current.pos) >= 10.0f) {
           ::zm::Dev("pushblock: block {:#x} moved to ({:.0f}, {:.0f}, {:.0f})",
-                    int(name), a->current.pos.x, a->current.pos.y,
+                    static_cast<int>(name), a->current.pos.x, a->current.pos.y,
                     a->current.pos.z);
           slot->pos = a->current.pos;
         }

@@ -24,8 +24,8 @@ void LeafLab(::daAlink_c* alink) {
     J3DModel* m = g_body->mpEquipItemModel;
     ::zm::Dev(
         "glide: equip {:#x} model {} joints {} base ({:.0f}, {:.0f}, {:.0f}) j0 ({:.0f}, {:.0f}, {:.0f}) scale {:.2f}",
-        int(g_body->mEquipItem), (void*)m,
-        m ? int(m->getModelData()->getJointNum()) : -1,
+        static_cast<int>(g_body->mEquipItem), reinterpret_cast<void*>(m),
+        m ? static_cast<int>(m->getModelData()->getJointNum()) : -1,
         m ? m->getBaseTRMtx()[0][3] : 0.0f, m ? m->getBaseTRMtx()[1][3] : 0.0f,
         m ? m->getBaseTRMtx()[2][3] : 0.0f, m ? m->getAnmMtx(0)[0][3] : 0.0f,
         m ? m->getAnmMtx(0)[1][3] : 0.0f, m ? m->getAnmMtx(0)[2][3] : 0.0f,
@@ -59,7 +59,8 @@ void LeafLab(::daAlink_c* alink) {
     g_body->mAcch.m_ground_h = -G_CM3D_F_INF;
     g_body->speed.y = 0.0f;
     if (yaw >= 0.0f) {
-      g_body->shape_angle.y = g_body->current.angle.y = s16(yaw * 182.044f);
+      g_body->shape_angle.y = g_body->current.angle.y =
+          static_cast<s16>(yaw * 182.044f);
     }
     ::zm::Dev("lab: leaf drop at ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
     break;

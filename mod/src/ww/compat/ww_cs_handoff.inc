@@ -54,7 +54,7 @@ int ZmHoTpAnime(::daAlink_c* a, std::initializer_list<int> anms) {
   const u16 idx = a->mUnderAnmHeap[0].getIdx();
   for (int anm : anms) {
     const ::daAlink_BckData* d =
-        a->getMainBckData(::daAlink_c::daAlink_ANM(anm));
+        a->getMainBckData(static_cast<::daAlink_c::daAlink_ANM>(anm));
     if (d != nullptr && (d->m_underID & 0xFFF) == idx) {
       return anm;
     }
@@ -68,13 +68,14 @@ void ZmHoPose(daPy_lk_c* b, int& cur, int anm, f32 tp_frame, f32 tp_len,
               f32 rate, f32 morf) {
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
   if (anm != cur) {
-    b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), tp_len > 0.0f ? 0.0f : rate,
-                          0.0f, -1, morf);
+    b->setSingleMoveAnime(static_cast<daPy_lk_c::daPy_ANM>(anm),
+                          tp_len > 0.0f ? 0.0f : rate, 0.0f, -1, morf);
     cur = anm;
-    ::zm::Dev("handoff: WW pose {:#x} ({} frames)", anm, int(fc.getEnd()));
+    ::zm::Dev("handoff: WW pose {:#x} ({} frames)", anm,
+              static_cast<int>(fc.getEnd()));
   }
   if (tp_len > 0.0f) {
-    const f32 end = f32(fc.getEnd());
+    const f32 end = static_cast<f32>(fc.getEnd());
     f32 f = tp_frame * end / tp_len;
     if (!(f >= 0.0f)) {
       f = 0.0f;
@@ -127,7 +128,8 @@ bool ZmPuppetHandoff(daPy_lk_c* b, int proc, int& cur) {
     b->m34C2 = 0;
     const f32 tp_frame = a->mUnderFrameCtrl[0].getFrame();
     J3DAnmTransform* tp_anm = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
-    const f32 tp_len = tp_anm != nullptr ? f32(tp_anm->getFrameMax()) : 1.0f;
+    const f32 tp_len =
+        tp_anm != nullptr ? static_cast<f32>(tp_anm->getFrameMax()) : 1.0f;
     if (ZmHoTpAnime(a, {::daAlink_c::ANM_TRADE_ITEM_WAIT}) >= 0) {
       // (WW dProcPresent)
       ZmHoPose(b, cur, daPy_lk_c::ANM_PRESENTATIONAWAIT, 0.0f, 0.0f, 1.0f,
@@ -142,15 +144,16 @@ bool ZmPuppetHandoff(daPy_lk_c* b, int proc, int& cur) {
     b->m34C2 = 0;
     // TP's drink (TP setBottleModel: its mEquipItem) in WW's bottle
     if (!s_ho_bottle) {
-      ZmBottleSet(b, u16(a->mEquipItem));
+      ZmBottleSet(b, static_cast<u16>(a->mEquipItem));
       s_ho_bottle = true;
       s_ho_burp = false;
-      ::zm::Dev("handoff: WW bottle for TP's drink {:#x}", int(a->mEquipItem));
+      ::zm::Dev("handoff: WW bottle for TP's drink {:#x}",
+                static_cast<int>(a->mEquipItem));
     }
     const f32 tp_frame = a->mUnderFrameCtrl[0].getFrame();
     J3DAnmTransform* tp_anm = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
     const f32 tp_len = tp_anm != nullptr && tp_anm->getFrameMax() > 1
-                           ? f32(tp_anm->getFrameMax())
+                           ? static_cast<f32>(tp_anm->getFrameMax())
                            : 1.0f;
     const int tp = ZmHoTpAnime(
         a, {::daAlink_c::ANM_BOTTLE_DRINK_START, ::daAlink_c::ANM_BOTTLE_DRINK,
@@ -205,7 +208,7 @@ void ZmHandoffPuppetAfter(daPy_lk_c* b, ::daAlink_c* tp) {
     if (item != nullptr && fopAcM_GetName(item) == ::fpcNm_Demo_Item_e) {
       // (TP: daDitem set_pos puts it at TP Link's chest; arg flag 0x8 holds it
       // at mOffsetPos)
-      ::daDitem_c* di = (::daDitem_c*)item;
+      ::daDitem_c* di = static_cast<::daDitem_c*>(item);
       MtxP hand = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
       const s16 fy = b->shape_angle.y;
       const f32 fwd = g_zm_present_off[1], side = g_zm_present_off[2];
@@ -220,7 +223,7 @@ void ZmHandoffPuppetAfter(daPy_lk_c* b, ::daAlink_c* tp) {
         s_logged = fopAcM_GetID(item);
         ::zm::Dev(
             "handoff: TP present item {:#x} on his palm at ({:.0f},{:.0f},{:.0f})",
-            int(di->m_itemNo), at.x, at.y, at.z);
+            static_cast<int>(di->m_itemNo), at.x, at.y, at.z);
       }
     }
   }
@@ -270,8 +273,8 @@ bool zm_trade_talk(daPy_lk_c* b) {
         (i == 0 ? b->itemTriggerX() : b->itemTriggerY())) {
       ::fopAcM_orderTalkItemBtnEvent(kItemTalkType[i], a, actor, 0, 0);
       ::zm::Dev("handoff: trade item {:#x} on {} shown to {:#x}",
-                int(::dComIfGp_getSelectItem(i)), i == 0 ? "X" : "Y",
-                int(fopAcM_GetName(actor)));
+                static_cast<int>(::dComIfGp_getSelectItem(i)),
+                i == 0 ? "X" : "Y", static_cast<int>(fopAcM_GetName(actor)));
       return true;
     }
   }
@@ -288,27 +291,28 @@ void ZmHandoffLab(::daAlink_c* alink) {
   static int s_frames = 0;
   if (++s_frames == 30) {
     if (const char* v = std::getenv("ZM_DEV_TRADE")) {
-      const u8 item = u8(std::strtol(v, nullptr, 16));
+      const u8 item = static_cast<u8>(std::strtol(v, nullptr, 16));
       ::dComIfGs_setItem(SLOT_21, item);
       ::dComIfGs_setSelectItemIndex(SELECT_ITEM_X, SLOT_21);
       ::dComIfGp_setSelectItem(SELECT_ITEM_X);
-      ::zm::Dev("lab: trade item {:#x} on X", int(item));
+      ::zm::Dev("lab: trade item {:#x} on X", static_cast<int>(item));
     }
   }
   if (s_frames == 70) {
     if (const char* v = std::getenv("ZM_DEV_SSDRINK")) {
       // (switch 0xFF: none; value 0)
-      const u32 param = 0xFF0u | (u32(std::atoi(v)) & 0xF);
+      const u32 param = 0xFF0u | (static_cast<u32>(std::atoi(v)) & 0xF);
       const s16 yaw = alink->shape_angle.y;
       cXyz pos(alink->current.pos.x + 70.0f * cM_ssin(yaw),
                alink->current.pos.y + 20.0f,
                alink->current.pos.z + 70.0f * cM_scos(yaw));
-      csXyz ang(1, s16(yaw + 0x8000), 0);  // (x: its flow node; facing him)
+      // (x: its flow node; facing him)
+      csXyz ang(1, static_cast<s16>(yaw + 0x8000), 0);
       const fpc_ProcID id =
           ::fopAcM_create(::fpcNm_OBJ_SSDRINK_e, param, &pos,
                           fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
       ::zm::Dev("lab: TP shop drink type {} at ({:.0f},{:.0f},{:.0f}) id {}",
-                std::atoi(v), pos.x, pos.y, pos.z, int(id));
+                std::atoi(v), pos.x, pos.y, pos.z, static_cast<int>(id));
     }
   }
 }

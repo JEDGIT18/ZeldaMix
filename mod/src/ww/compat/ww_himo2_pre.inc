@@ -104,7 +104,7 @@ inline GXColor& zm_rope_color() {
 
 // WW's debug tuning menu (HIO): not in the game (undefined after d_a_himo2.cpp,
 // ww_himo2.inc)
-#define mDoHIO_createChild(name, node) (s8(-1))
+#define mDoHIO_createChild(name, node) (static_cast<s8>(-1))
 #define mDoHIO_deleteChild(no) ((void)(no))
 
 // The hook striking BG (himo2_bg_check): WW's wood chips on WW WOOD (2), sparks

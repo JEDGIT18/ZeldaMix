@@ -75,7 +75,8 @@ fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
   }
   ::zm::Dev("bomb: TP {} bomb (item {:#x}) for button {} -> {}",
             tp_item == ::dItemNo_WATER_BOMB_e ? "water" : "normal",
-            int(tp_item), btn, bomb != nullptr ? int(fopAcM_GetID(bomb)) : -1);
+            static_cast<int>(tp_item), btn,
+            bomb != nullptr ? static_cast<int>(fopAcM_GetID(bomb)) : -1);
   return bomb;
 }
 
@@ -138,8 +139,8 @@ void ZmBombRegister(fopAc_ac_c* bomb) {
   if (slot == nullptr) {
     return;  // more than TP's 3 live bombs: TP's look
   }
-  J3DModelData* data = (J3DModelData*)dComIfG_getObjectRes(
-      l_arcName, dRes_INDEX_LINK_BDL_BOMB_e);
+  J3DModelData* data = reinterpret_cast<J3DModelData*>(
+      dComIfG_getObjectRes(l_arcName, dRes_INDEX_LINK_BDL_BOMB_e));
   if (data == nullptr) {
     return;
   }
@@ -201,7 +202,7 @@ void ZmBombDraw(fopAc_ac_c* bomb, MtxP tp_base_mtx, int frames_left) {
   static const f32 kDrop = [] {
     // dev: model origin vs TP's bomb centre
     const char* v = std::getenv("ZM_DEV_BOMB_DROP");
-    return v ? f32(std::atof(v)) : 0.0f;
+    return v ? static_cast<f32>(std::atof(v)) : 0.0f;
   }();
   mDoMtx_stack_c::copy(tp_base_mtx);
   mDoMtx_stack_c::transM(0.0f, -kDrop, 0.0f);
@@ -209,7 +210,7 @@ void ZmBombDraw(fopAc_ac_c* bomb, MtxP tp_base_mtx, int frames_left) {
   J3DAnmTevRegKey* brk = daPy_getPlayerLinkActorClass()->getBombBrk();
   if (brk != nullptr) {
     const s16 end = brk->getFrameMax();
-    f32 frame = f32(end - frames_left + 2);
+    f32 frame = static_cast<f32>(end - frames_left + 2);
     if (frame < 0.0f) {
       frame = 0.0f;
     } else if (frame >= end) {
@@ -354,7 +355,7 @@ BOOL daPy_lk_c::procZmBombPut() {
     }
     ::zm::Dev("bomb: TP bombling set down for button {} -> {}",
               s_zm_bomb_put_use,
-              insect != nullptr ? int(fopAcM_GetID(insect)) : -1);
+              insect != nullptr ? static_cast<int>(fopAcM_GetID(insect)) : -1);
     s_zm_bomb_put_use = -1;
   }
   if (done) {

@@ -111,7 +111,7 @@ int ZmWolfParse(const char* s, ZmWolfSeg* out) {
   while (*s && n < kZmWolfSegMax * 5) {
     char* e = nullptr;
     const f32 x = (s[0] == '0' && (s[1] == 'x' || s[1] == 'X'))
-                      ? f32(std::strtol(s, &e, 16))
+                      ? static_cast<f32>(std::strtol(s, &e, 16))
                       : std::strtof(s, &e);
     if (e == s) {
       break;
@@ -124,8 +124,8 @@ int ZmWolfParse(const char* s, ZmWolfSeg* out) {
   }
   const int segs = n / 5;
   for (int i = 0; i < segs; ++i) {
-    out[i] = {int(v[i * 5]), v[i * 5 + 1], v[i * 5 + 2], v[i * 5 + 3],
-              v[i * 5 + 4]};
+    out[i] = {static_cast<int>(v[i * 5]), v[i * 5 + 1], v[i * 5 + 2],
+              v[i * 5 + 3], v[i * 5 + 4]};
   }
   return segs;
 }
@@ -219,7 +219,8 @@ void ZmPuppetWolfTp(::daAlink_c* tp) {
     ::zm::Dev(
         "wolf: TP transformation with WW Link ({}, demo mode {}, param0 {})",
         tp->mProcVar5.field_0x3012 ? "back to Link" : "to the wolf",
-        int(tp->mDemo.getDemoMode()), int(tp->mDemo.getParam0()));
+        static_cast<int>(tp->mDemo.getDemoMode()),
+        static_cast<int>(tp->mDemo.getParam0()));
   }
   s_wf.on = on;
   if (!on) {
@@ -235,9 +236,10 @@ void ZmPuppetWolfTp(::daAlink_c* tp) {
     J3DAnmTransform* anm = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
     ::zm::Dev("wolf: TP {} frame {:.1f}/{} colour {} timer {} done {}",
               s_wf.back ? "back" : "to", s_wf.frame,
-              anm ? int(anm->getFrameMax()) : -1,
-              int(tp->mProcVar3.field_0x300e), int(tp->mClothesChangeWaitTimer),
-              int(s_wf.done));
+              anm ? static_cast<int>(anm->getFrameMax()) : -1,
+              static_cast<int>(tp->mProcVar3.field_0x300e),
+              static_cast<int>(tp->mClothesChangeWaitTimer),
+              static_cast<int>(s_wf.done));
   }
 }
 
@@ -271,20 +273,20 @@ bool ZmPuppetWolf(daPy_lk_c* b, int proc, int& cur_anm) {
                          ? (crouch_start ? g_zm_wolf_crouch[1] : 2.0f)
                          : s_wf_morf;
     b->setSingleMoveAnime(
-        daPy_lk_c::daPy_ANM(s.anm), 0.0f,
+        static_cast<daPy_lk_c::daPy_ANM>(s.anm), 0.0f,
         crouch_start ? g_zm_wolf_crouch[0] : (s.from < 0.0f ? 0.0f : s.from),
         -1, morf);
     cur_anm = s.anm;
     s_wf.seg = key;
     ::zm::Dev(
         "wolf: WW pose {:#x} frames {:.0f}-{:.0f} (of {}) over TP {} frames {:.0f}-{:.0f}",
-        s.anm, s.from, s.to, int(fc.getEnd()), s_wf.back ? "back" : "to",
-        s.tp_from, s.tp_to);
+        s.anm, s.from, s.to, static_cast<int>(fc.getEnd()),
+        s_wf.back ? "back" : "to", s.tp_from, s.tp_to);
   }
   const f32 span = s.tp_to - s.tp_from;
   f32 t = span > 0.0f ? (s_wf.frame - s.tp_from) / span : 1.0f;
   t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
-  const f32 end = f32(fc.getEnd());
+  const f32 end = static_cast<f32>(fc.getEnd());
   // (< 0: its last frame)
   const f32 from = crouch_start ? g_zm_wolf_crouch[0]
                                 : (s.from < 0.0f ? end - 1.0f : s.from),
@@ -367,7 +369,7 @@ bool ZmWolfTpVoice(u32 tp_voice) {
       b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) {
     return false;
   }
-  if (tp_voice == u32(::Z2SE_AL_V_TRANSFORM)) {
+  if (tp_voice == static_cast<u32>(::Z2SE_AL_V_TRANSFORM)) {
     b->voiceStart(3u);
     ::zm::Dev("wolf: TP voice {:#x} -> WW voice 3", tp_voice);
   } else {
@@ -453,15 +455,17 @@ void ZmWolfTraceTp(::daAlink_c* a) {
   } else {
     return;
   }
-  fopAc_ac_c* load = s_wf_load != fpcM_ERROR_PROCESS_ID_e
-                         ? (fopAc_ac_c*)::fopAcM_SearchByID(s_wf_load)
-                         : nullptr;
+  fopAc_ac_c* load =
+      s_wf_load != fpcM_ERROR_PROCESS_ID_e
+          ? static_cast<fopAc_ac_c*>(::fopAcM_SearchByID(s_wf_load))
+          : nullptr;
   ::zm::Dev(
       "wolf: place TP ({:.0f}, {:.0f}, {:.0f}) proc {:#x} frame {:.0f} | load ({:.0f}, {:.0f}, {:.0f}) carry {}",
-      a->current.pos.x, a->current.pos.y, a->current.pos.z, int(a->mProcID),
-      a->mUnderFrameCtrl[0].getFrame(), load ? load->current.pos.x : 0.0f,
-      load ? load->current.pos.y : 0.0f, load ? load->current.pos.z : 0.0f,
-      load ? int(fopAcM_checkCarryNow(load) != 0) : -1);
+      a->current.pos.x, a->current.pos.y, a->current.pos.z,
+      static_cast<int>(a->mProcID), a->mUnderFrameCtrl[0].getFrame(),
+      load ? load->current.pos.x : 0.0f, load ? load->current.pos.y : 0.0f,
+      load ? load->current.pos.z : 0.0f,
+      load ? static_cast<int>(fopAcM_checkCarryNow(load) != 0) : -1);
 }
 
 // TP's change started from his frame: his item away (TP: deleteEquipItem), TP
@@ -492,7 +496,7 @@ void ZmWolfStarted(daPy_lk_c* b, const char* why) {
                      b->mCurProc == daPy_lk_c::daPyProc_CROUCH_DEFENSE_e;
   b->deleteEquipItem(FALSE);
   ::zm::Dev("wolf: {} - TP's transformation starts (WW proc {:#x})", why,
-            int(b->mCurProc));
+            static_cast<int>(b->mCurProc));
 }
 
 // Dusklight's Quick Transform (R+Y, hooks on daAlink_c::handleQuickTransform:
@@ -515,18 +519,22 @@ void ZmWolfQuick(::daAlink_c* a, daPy_lk_c* b, void (*orig)(::daAlink_c*)) {
     // (TP's checks, for the trace)
     ::dMeter2_c* meter = ::g_meter2_info.getMeterClass();
     ::dMeter2Draw_c* md = meter != nullptr ? meter->getMeterDrawPtr() : nullptr;
-    ::daMidna_c* midna = (::daMidna_c*)::daPy_py_c::getMidnaActor();
+    ::daMidna_c* midna =
+        static_cast<::daMidna_c*>(::daPy_py_c::getMidnaActor());
     ::zm::Dev(
         "wolf: Quick Transform refused by TP's rules (WW proc {:#x}, fly {}, free {}, ground {}, midna ride {}, M_077 {}, event {}, Z alpha {:.2f}, swim up {}, "
         "midna base {}, midna enable {}, magne {}, equip {:#x})",
-        int(b->mCurProc), int(fly), int(free), int(b->mAcch.ChkGroundHit()),
-        int(a->checkMidnaRide()),
-        int(::dComIfGs_isEventBit(::dSv_event_flag_c::M_077)),
-        int(a->checkEventRun()), md != nullptr ? md->getButtonZAlpha() : -1.0f,
-        int(a->checkNoResetFlg0(::daPy_py_c::FLG0_SWIM_UP) != 0),
+        static_cast<int>(b->mCurProc), static_cast<int>(fly),
+        static_cast<int>(free), static_cast<int>(b->mAcch.ChkGroundHit()),
+        static_cast<int>(a->checkMidnaRide()),
+        static_cast<int>(::dComIfGs_isEventBit(::dSv_event_flag_c::M_077)),
+        static_cast<int>(a->checkEventRun()),
+        md != nullptr ? md->getButtonZAlpha() : -1.0f,
+        static_cast<int>(a->checkNoResetFlg0(::daPy_py_c::FLG0_SWIM_UP) != 0),
         midna ? midna->checkMetamorphoseEnableBase() : -1,
         midna ? midna->checkMetamorphoseEnable() : -1,
-        int(a->checkMagneBootsOn()), int(a->mEquipItem));
+        static_cast<int>(a->checkMagneBootsOn()),
+        static_cast<int>(a->mEquipItem));
   }
 }
 
@@ -557,7 +565,7 @@ void ZmWolfAfterWw(::daAlink_c* a, daPy_lk_c* b) {
   if (!a->checkEndResetFlg0(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE)) {
     return;
   }
-  a->mEndResetFlg0 &= ~u32(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE);
+  a->mEndResetFlg0 &= ~static_cast<u32>(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE);
   if (b->mAcch.ChkGroundHit() && !ZmWolfFly(b) && !a->checkMagneBootsOn()) {
     ZmWolfMirror(a, b);
     // (procCoMetamorphoseInit reads it: D_MN08)
@@ -566,6 +574,7 @@ void ZmWolfAfterWw(::daAlink_c* a, daPy_lk_c* b) {
         a->mProcID == ::daAlink_c::PROC_METAMORPHOSE) {
       ZmWolfStarted(b, "forced (TP mist)");
     }
-    a->mEndResetFlg0 &= ~u32(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE);
+    a->mEndResetFlg0 &=
+        ~static_cast<u32>(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE);
   }
 }

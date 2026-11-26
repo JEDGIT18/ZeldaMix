@@ -28,7 +28,8 @@ void WwLabMonkey(::daAlink_c* alink) {
     // dev: the chain, its end and his left hand (TP: caught within 250, height
     // x 0.4)
     {
-      obj_sw_class* c = (obj_sw_class*)::fopAcM_SearchByID(s_sw);
+      obj_sw_class* c =
+          reinterpret_cast<obj_sw_class*>(::fopAcM_SearchByID(s_sw));
       static int t = 0;
       if (c != nullptr && (t++ % 15) == 0) {
         const cXyz h = alink->getLeftHandPos();
@@ -36,7 +37,7 @@ void WwLabMonkey(::daAlink_c* alink) {
         d.y *= 0.4f;
         ::zm::Dev(
             "monkey: demo {} amp {:.0f} end ({:.0f}, {:.0f}, {:.0f}) hand ({:.0f}, {:.0f}, {:.0f}) d {:.0f} link ({:.0f}, {:.0f}, {:.0f})",
-            int(c->mDemoMode), c->field_0x588, c->actor.eyePos.x,
+            static_cast<int>(c->mDemoMode), c->field_0x588, c->actor.eyePos.x,
             c->actor.eyePos.y, c->actor.eyePos.z, h.x, h.y, h.z, d.abs(),
             alink->current.pos.x, alink->current.pos.y, alink->current.pos.z);
       }
@@ -55,9 +56,9 @@ void WwLabMonkey(::daAlink_c* alink) {
           // (TP's anm_init(&sc[7], 13, 2, 0, 1): the bottom monkey's
           // catch-and-hold; without it it kept clapping in its idle)
           obj_sc_s& m = c->field_0x5a8[7];
-          m.mpModelMorf->setAnm(
-              (J3DAnmTransform*)::dComIfG_getObjectRes("Npc_ksw", 13), 0, 2.0f,
-              1.0f, 0.0f, -1.0f, nullptr);
+          m.mpModelMorf->setAnm(reinterpret_cast<J3DAnmTransform*>(
+                                    ::dComIfG_getObjectRes("Npc_ksw", 13)),
+                                0, 2.0f, 1.0f, 0.0f, -1.0f, nullptr);
           m.field_0x3c = 13;
           c->field_0x580 = -0x1E9B;
           c->field_0x588 = 1400.0f;
@@ -74,15 +75,15 @@ void WwLabMonkey(::daAlink_c* alink) {
   if (++s_wait < 20) {
     return;
   }
-  obj_sw_class* sw = (obj_sw_class*)::fopAcIt_Judge(
+  obj_sw_class* sw = reinterpret_cast<obj_sw_class*>(::fopAcIt_Judge(
       [](void* ac, void*) -> void* {
-        fopAc_ac_c* a = (fopAc_ac_c*)ac;
+        fopAc_ac_c* a = reinterpret_cast<fopAc_ac_c*>(ac);
         return (fopAcM_GetName(a) == ::fpcNm_OBJ_SW_e &&
-                ((obj_sw_class*)a)->field_0x570 == 8)
+                (reinterpret_cast<obj_sw_class*>(a))->field_0x570 == 8)
                    ? ac
                    : nullptr;
       },
-      nullptr);
+      nullptr));
   if (sw == nullptr) {
     return;
   }
@@ -99,7 +100,8 @@ void WwLabMonkey(::daAlink_c* alink) {
   }
   ::zm::Dev("lab: monkey chain built (pos {:.0f}, {:.0f}, {:.0f} yaw {:#x})",
             sw->actor.current.pos.x, sw->actor.current.pos.y,
-            sw->actor.current.pos.z, u16(sw->actor.current.angle.y));
+            sw->actor.current.pos.z,
+            static_cast<u16>(sw->actor.current.angle.y));
 }
 
 // WW Link in TP's monkey hang (event puppet, ww_puppet.inc): TP Link hangs from
@@ -171,13 +173,13 @@ bool ZmPuppetMonkey(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   ZmMonkeyTune();
   b->m34C2 = 0;
   if (puppet_anm != g_zm_monkey_anm) {
-    b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(g_zm_monkey_anm), 0.0f, 0.0f, -1,
-                          5.0f);
+    b->setSingleMoveAnime(static_cast<daPy_lk_c::daPy_ANM>(g_zm_monkey_anm),
+                          0.0f, 0.0f, -1, 5.0f);
     puppet_anm = g_zm_monkey_anm;
     ::zm::Dev("event: WW monkey hang (anm {:#x})", g_zm_monkey_anm);
   }
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
-  const f32 end = f32(fc.getEnd());
+  const f32 end = static_cast<f32>(fc.getEnd());
   fc.setFrame(g_zm_monkey_frame < 0.0f || g_zm_monkey_frame > end - 1.0f
                   ? end - 1.0f
                   : g_zm_monkey_frame);
@@ -190,17 +192,17 @@ bool ZmPuppetMonkey(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
 // False: no chain.
 bool ZmMonkeyGrip(cXyz* out) {
   static fpc_ProcID s_id = fpcM_ERROR_PROCESS_ID_e;
-  obj_sw_class* sw = (obj_sw_class*)::fopAcM_SearchByID(s_id);
+  obj_sw_class* sw = reinterpret_cast<obj_sw_class*>(::fopAcM_SearchByID(s_id));
   if (sw == nullptr) {
-    sw = (obj_sw_class*)::fopAcIt_Judge(
+    sw = reinterpret_cast<obj_sw_class*>(::fopAcIt_Judge(
         [](void* ac, void*) -> void* {
-          fopAc_ac_c* a = (fopAc_ac_c*)ac;
+          fopAc_ac_c* a = reinterpret_cast<fopAc_ac_c*>(ac);
           return (fopAcM_GetName(a) == ::fpcNm_OBJ_SW_e &&
-                  ((obj_sw_class*)a)->field_0x570 == 8)
+                  (reinterpret_cast<obj_sw_class*>(a))->field_0x570 == 8)
                      ? ac
                      : nullptr;
         },
-        nullptr);
+        nullptr));
     if (sw == nullptr) {
       return false;
     }
@@ -222,7 +224,7 @@ bool ZmMonkeyGrip(cXyz* out) {
       if (nm != nullptr && n < 2) {
         std::string l(nm);
         for (char& c : l) {
-          c = char(std::tolower((unsigned char)c));
+          c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
         }
         if (l.find("hand") != std::string::npos) {
           s_hand[n++] = j;
@@ -235,8 +237,8 @@ bool ZmMonkeyGrip(cXyz* out) {
   if (s_hand[0] < 0) {
     return false;
   }
-  MtxP a = model->getAnmMtx(u16(s_hand[0]));
-  MtxP b = model->getAnmMtx(u16(s_hand[s_hand[1] >= 0 ? 1 : 0]));
+  MtxP a = model->getAnmMtx(static_cast<u16>(s_hand[0]));
+  MtxP b = model->getAnmMtx(static_cast<u16>(s_hand[s_hand[1] >= 0 ? 1 : 0]));
   out->set((a[0][3] + b[0][3]) * 0.5f + g_zm_monkey_grip.x,
            (a[1][3] + b[1][3]) * 0.5f + g_zm_monkey_grip.y,
            (a[2][3] + b[2][3]) * 0.5f + g_zm_monkey_grip.z);
@@ -256,7 +258,8 @@ void ZmPuppetMonkeyPlace(daPy_lk_c* b, ::daAlink_c* tp, cXyz* pos, s16 yaw) {
     return;
   }
   s_tilted = true;
-  const s16 tilt = s16(f32(tp->shape_angle.x) * g_zm_monkey_tilt);
+  const s16 tilt =
+      static_cast<s16>(static_cast<f32>(tp->shape_angle.x) * g_zm_monkey_tilt);
   b->shape_angle.x = tilt;
   // his hands in his model's frame (last frame's pose: the hang is held still)
   MtxP base = b->mpCLModel->getBaseTRMtx();
@@ -289,7 +292,7 @@ void ZmPuppetMonkeyPlace(daPy_lk_c* b, ::daAlink_c* tp, cXyz* pos, s16 yaw) {
     ::zm::Dev(
         "monkey hang: tp pos ({:.0f}, {:.0f}, {:.0f}) grip ({:.0f}, {:.0f}, {:.0f}) tilt {:#x} -> ww pos ({:.0f}, {:.0f}, {:.0f})",
         tp->current.pos.x, tp->current.pos.y, tp->current.pos.z, tp_hands.x,
-        tp_hands.y, tp_hands.z, u16(tilt), pos->x, pos->y, pos->z);
+        tp_hands.y, tp_hands.z, static_cast<u16>(tilt), pos->x, pos->y, pos->z);
   }
 }
 
@@ -353,7 +356,7 @@ bool zm_tp_void_out() {
   const int r = a->startRestartRoom(5, 0xC9, 4, TRUE);
   const bool dead = a->mProcID == ::daAlink_c::PROC_DEAD;
   ::zm::Dev("void out: TP restart room {} ({}){}",
-            int(::dComIfGs_getRestartRoomNo()), r,
+            static_cast<int>(::dComIfGs_getRestartRoomNo()), r,
             dead ? " - dead (game over)" : "");
   return !dead;
 }

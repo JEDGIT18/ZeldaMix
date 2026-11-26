@@ -147,14 +147,14 @@ void ZmThrowDamagePre(daPy_lk_c* b) {
       ::dComIfGp_getVibration().StartShock(6, 0x1F, ::cXyz(0.0f, 1.0f, 0.0f));
       const int life_before = ::dComIfGs_getLife();
       // TP setDamagePointNormal(damage): TP's damage path
-      zm_damage_point(b, -f32(s_td.damage));
+      zm_damage_point(b, -static_cast<f32>(s_td.damage));
       s_td.active = true;
       ZmThrowFlags(true);
       ::zm::Dev(
           "throw damage: kind {} angle {:#x} H {:.1f} V {:.1f} damage {} (life {} -> {}) from ({:.0f}, {:.0f}, {:.0f}) proc {:#x}",
-          s_td.kind, u16(s_td.angle), s_td.h, s_td.v, s_td.damage, life_before,
-          int(::dComIfGs_getLife()), b->current.pos.x, b->current.pos.y,
-          b->current.pos.z, int(b->mCurProc));
+          s_td.kind, static_cast<u16>(s_td.angle), s_td.h, s_td.v, s_td.damage,
+          life_before, static_cast<int>(::dComIfGs_getLife()), b->current.pos.x,
+          b->current.pos.y, b->current.pos.z, static_cast<int>(b->mCurProc));
       return;
     }
   }
@@ -166,8 +166,8 @@ void ZmThrowDamagePre(daPy_lk_c* b) {
     ZmThrowFlags(false);
     ::zm::Dev(
         "throw damage: done, proc {:#x} at ({:.0f}, {:.0f}, {:.0f}), {:.0f} from the hit",
-        int(b->mCurProc), b->current.pos.x, b->current.pos.y, b->current.pos.z,
-        (b->current.pos - s_td.from).absXZ());
+        static_cast<int>(b->mCurProc), b->current.pos.x, b->current.pos.y,
+        b->current.pos.z, (b->current.pos - s_td.from).absXZ());
     return;
   }
   const bool air =
@@ -184,7 +184,7 @@ void ZmThrowDamagePre(daPy_lk_c* b) {
     ::zm::Dev(
         "throw damage: landed at ({:.0f}, {:.0f}, {:.0f}), {:.0f} from the hit, proc {:#x}",
         b->current.pos.x, b->current.pos.y, b->current.pos.z,
-        (b->current.pos - s_td.from).absXZ(), int(b->mCurProc));
+        (b->current.pos - s_td.from).absXZ(), static_cast<int>(b->mCurProc));
   }
   ZmThrowFlags(air);
 }

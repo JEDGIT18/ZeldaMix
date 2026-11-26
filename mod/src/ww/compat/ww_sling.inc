@@ -171,10 +171,11 @@ bool ZmToonMaterial(J3DMaterial* m, J3DMaterial* ref, u16 ramp_tex_no,
       ++band;
     }
     if (band + 4 > rstages) {
-      band = u8(rstages - 4);
+      band = static_cast<u8>(rstages - 4);
     }
-    const u8 from[4] = {band, u8(rstages - 3), u8(rstages - 2),
-                        u8(rstages - 1)};
+    const u8 from[4] = {band, static_cast<u8>(rstages - 3),
+                        static_cast<u8>(rstages - 2),
+                        static_cast<u8>(rstages - 1)};
     const bool tp_tone = gear.tp_tone && ZmTpLitStage(tev->getTevStage(0));
     const J3DTevStage tp_stage = *tev->getTevStage(0);
     const J3DTevOrder tp_order = *tev->getTevOrder(0);
@@ -211,11 +212,12 @@ bool ZmToonMaterial(J3DMaterial* m, J3DMaterial* ref, u16 ramp_tex_no,
       const f32 lo_f = gear.lo > 0.0f ? gear.lo : k1->r / 255.0f,
                 hi_f = gear.hi > 0.0f ? gear.hi : 1.0f;
       // (halves: the tone stage is x2)
-      const s16 hi = s16(std::clamp(hi_f * 0.5f, 0.0f, 1.0f) * 255.0f + 0.5f);
+      const s16 hi =
+          static_cast<s16>(std::clamp(hi_f * 0.5f, 0.0f, 1.0f) * 255.0f + 0.5f);
       const J3DGXColorS10 lit = {GXColorS10{hi, hi, hi, 255}};
       J3DGXColor shade;
       shade.r = shade.g = shade.b =
-          u8(std::clamp(lo_f * 0.5f, 0.0f, 1.0f) * 255.0f + 0.5f),
+          static_cast<u8>(std::clamp(lo_f * 0.5f, 0.0f, 1.0f) * 255.0f + 0.5f),
       shade.a = 255;
       tev->setTevColor(1, lit);
       tev->setTevKColor(1, &shade);
@@ -249,12 +251,12 @@ bool ZmToonMaterial(J3DMaterial* m, J3DMaterial* ref, u16 ramp_tex_no,
     sr.setTexSel(0);
     sr.setRasSel(0);
     J3DTevOrderInfo oi;
-    oi.mTexCoord = u8(tp_tex_gens);
-    oi.mTexMap = u8(used_tex);
+    oi.mTexCoord = static_cast<u8>(tp_tex_gens);
+    oi.mTexMap = static_cast<u8>(used_tex);
     oi.mColorChan = 0xFF;
     oi.field_0x3 = 0;
     J3DTevOrder tev_order(oi);
-    tev->setTevStageNum(u8(tp_stages + 1));
+    tev->setTevStageNum(static_cast<u8>(tp_stages + 1));
     tev->setTevStage(tp_stages, sr);
     tev->setTevOrder(tp_stages, tev_order);
     tev->setTexNo(used_tex, baked_tex_no);
@@ -329,24 +331,25 @@ int ZmToonModelData(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap,
   // reloaded)
   const ResTIMG* src =
       cl->getTexture()->getResTIMG(ref->getTevBlock()->getTexNo(1));
-  const u32 size = u32(src->width) * u32(src->height);  // I8
-  u8* copy = (u8*)heap->alloc(0x20 + size, 0x20);
+  // I8
+  const u32 size = static_cast<u32>(src->width) * static_cast<u32>(src->height);
+  u8* copy = reinterpret_cast<u8*>(heap->alloc(0x20 + size, 0x20));
   std::memcpy(copy, src, sizeof(ResTIMG));
   std::memcpy(copy + 0x20,
               cl->getTexture()->getImgDataPtr(ref->getTevBlock()->getTexNo(1)),
               size);
-  ResTIMG* ramp = (ResTIMG*)copy;
+  ResTIMG* ramp = reinterpret_cast<ResTIMG*>(copy);
   ramp->imageOffset = 0x20;
   // the same ramp with the shadow band's level baked in (2-stage form):
   // lerp(lo, hi, ramp) / 2
-  u8* baked = (u8*)heap->alloc(0x20 + size, 0x20);
+  u8* baked = reinterpret_cast<u8*>(heap->alloc(0x20 + size, 0x20));
   std::memcpy(baked, copy, 0x20 + size);
   {
     const J3DGXColor* k1 = ref->getTevBlock()->getTevKColor(1);
     const f32 lo = gear.lo > 0.0f ? gear.lo : (k1 ? k1->r : 140) / 255.0f,
               hi = gear.hi > 0.0f ? gear.hi : 1.0f;
     for (u32 i = 0; i < size; ++i) {
-      baked[0x20 + i] = u8(std::min(
+      baked[0x20 + i] = static_cast<u8>(std::min(
           255.0f, (lo + (hi - lo) * baked[0x20 + i] / 255.0f) * 127.5f + 0.5f));
     }
   }
@@ -362,17 +365,18 @@ int ZmToonModelData(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap,
                                          t->mipmapEnabled ? t->mipmapCount : 0);
     // palette textures (C4/C8: the TP rod) bring their palette, which also
     // lives apart on PC
-    const u32 pal =
-        t->indexTexture ? (u32(t->numColors) * 2 + 0x1F) & ~0x1Fu : 0u;
-    u8* c = (u8*)heap->alloc(0x20 + bytes + pal, 0x20);
+    const u32 pal = t->indexTexture
+                        ? (static_cast<u32>(t->numColors) * 2 + 0x1F) & ~0x1Fu
+                        : 0u;
+    u8* c = reinterpret_cast<u8*>(heap->alloc(0x20 + bytes + pal, 0x20));
     std::memcpy(c, t, sizeof(ResTIMG));
     std::memcpy(c + 0x20, tex->getImgDataPtr(i), bytes);
-    olds[i] = (ResTIMG*)c;
+    olds[i] = reinterpret_cast<ResTIMG*>(c);
     olds[i]->imageOffset = 0x20;
     if (pal && ZmTexTlutPtr(tex, i) != nullptr) {
       std::memcpy(c + 0x20 + bytes, ZmTexTlutPtr(tex, i),
-                  u32(t->numColors) * 2);
-      olds[i]->paletteOffset = s32(0x20 + bytes);
+                  static_cast<u32>(t->numColors) * 2);
+      olds[i]->paletteOffset = static_cast<s32>(0x20 + bytes);
     }
   }
   tex->entryNum(n + 2);
@@ -380,7 +384,7 @@ int ZmToonModelData(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap,
     tex->setResTIMG(i, *olds[i]);
   }
   tex->setResTIMG(n, *ramp);
-  tex->setResTIMG(n + 1, *(ResTIMG*)baked);
+  tex->setResTIMG(n + 1, *reinterpret_cast<ResTIMG*>(baked));
   int done = 0;
   // material display lists load this model's textures (makeSharedDL)
   j3dSys.setTexture(tex);
@@ -410,14 +414,14 @@ void ZmSlingHoldRoot(J3DAnmTransformKey* a, const J3DTransformInfo& p,
            : max_frame == 1 ? off + 1
                             : off + max_frame * (type == 0 ? 3 : 4);
   };
-  for (u32 i = 0; i < u32(joints) * 3; ++i) {
+  for (u32 i = 0; i < static_cast<u32>(joints) * 3; ++i) {
     n_s = std::max(n_s, end(t[i].mScaleInfo));
     n_r = std::max(n_r, end(t[i].mRotationInfo));
     n_t = std::max(n_t, end(t[i].mTranslateInfo));
   }
-  f32* s = (f32*)heap->alloc((n_s + 3) * sizeof(f32), 4);
-  s16* r = (s16*)heap->alloc((n_r + 3) * sizeof(s16), 4);
-  f32* tr = (f32*)heap->alloc((n_t + 3) * sizeof(f32), 4);
+  f32* s = reinterpret_cast<f32*>(heap->alloc((n_s + 3) * sizeof(f32), 4));
+  s16* r = reinterpret_cast<s16*>(heap->alloc((n_r + 3) * sizeof(s16), 4));
+  f32* tr = reinterpret_cast<f32*>(heap->alloc((n_t + 3) * sizeof(f32), 4));
   if (!s || !r || !tr) {
     return;
   }
@@ -429,14 +433,14 @@ void ZmSlingHoldRoot(J3DAnmTransformKey* a, const J3DTransformInfo& p,
   const f32 pt[3] = {p.mTranslate.x, p.mTranslate.y, p.mTranslate.z};
   for (int k = 0; k < 3; ++k) {
     s[n_s + k] = ps[k];
-    r[n_r + k] = s16(pr[k] >> a->mDecShift);
+    r[n_r + k] = static_cast<s16>(pr[k] >> a->mDecShift);
     tr[n_t + k] = pt[k];
     t[k].mScaleInfo.mMaxFrame = 1;
-    t[k].mScaleInfo.mOffset = u16(n_s + k);
+    t[k].mScaleInfo.mOffset = static_cast<u16>(n_s + k);
     t[k].mRotationInfo.mMaxFrame = 1;
-    t[k].mRotationInfo.mOffset = u16(n_r + k);
+    t[k].mRotationInfo.mOffset = static_cast<u16>(n_r + k);
     t[k].mTranslateInfo.mMaxFrame = 1;
-    t[k].mTranslateInfo.mOffset = u16(n_t + k);
+    t[k].mTranslateInfo.mOffset = static_cast<u16>(n_t + k);
   }
   a->mScaleData = s;
   a->mRotData = r;
@@ -459,33 +463,37 @@ J3DModelData* ZmSlingData(daPy_lk_c* b) {
   // TP: daAlink_c::loadAramBmd(AL_PACHI, 0x2C00) - loaded with TP's 'BMWR'
   // flags, which give its materials room for four TEV stages (the toon
   // recipe's)
-  u8* bmd = (u8*)heap->alloc(0x2C00, 0x20);
+  u8* bmd = reinterpret_cast<u8*>(heap->alloc(0x2C00, 0x20));
   J3DModelData* data = nullptr;
   if (bmd && JKRReadIdxResource(bmd, 0x2C00, ::dRes_ID_ALANM_BMD_AL_PACHI_e,
                                 ::dComIfGp_getAnmArchive())) {
-    data = (J3DModelData*)dRes_info_c::loaderBasicBmd('BMWR', bmd);
+    data = static_cast<J3DModelData*>(dRes_info_c::loaderBasicBmd('BMWR', bmd));
   }
   const u16 bcks[3] = {::dRes_ID_ALANM_BCK_PWAIT_e,
                        ::dRes_ID_ALANM_BCK_PRELORD_e,
                        ::dRes_ID_ALANM_BCK_PSHOOT_e};
   for (int i = 0; i < 3; ++i) {
-    u8* buf = (u8*)heap->alloc(0x2000, 0x20);
+    u8* buf = reinterpret_cast<u8*>(heap->alloc(0x2000, 0x20));
     if (buf &&
         JKRReadIdxResource(buf, 0x2000, bcks[i], ::dComIfGp_getAnmArchive())) {
-      s_sling_bck[i] = (J3DAnmTransform*)J3DAnmLoaderDataBase::load(buf);
+      s_sling_bck[i] =
+          static_cast<J3DAnmTransform*>(J3DAnmLoaderDataBase::load(buf));
     }
   }
   if (s_sling_bck[2] != nullptr && s_sling_bck[2]->getKind() == 8) {
-    J3DAnmTransformKey* shoot = (J3DAnmTransformKey*)s_sling_bck[2];
+    J3DAnmTransformKey* shoot =
+        static_cast<J3DAnmTransformKey*>(s_sling_bck[2]);
     J3DTransformInfo rest;
-    shoot->calcTransform(f32(shoot->getFrameMax()), 0, &rest);
-    ::zm::Dev("slingshot: root held at rot ({},{},{}) t ({:.1f},{:.1f},{:.1f})",
-              int(rest.mRotation.x), int(rest.mRotation.y),
-              int(rest.mRotation.z), f32(rest.mTranslate.x),
-              f32(rest.mTranslate.y), f32(rest.mTranslate.z));
+    shoot->calcTransform(static_cast<f32>(shoot->getFrameMax()), 0, &rest);
+    ::zm::Dev(
+        "slingshot: root held at rot ({},{},{}) t ({:.1f},{:.1f},{:.1f})",
+        static_cast<int>(rest.mRotation.x), static_cast<int>(rest.mRotation.y),
+        static_cast<int>(rest.mRotation.z), static_cast<f32>(rest.mTranslate.x),
+        static_cast<f32>(rest.mTranslate.y),
+        static_cast<f32>(rest.mTranslate.z));
     for (J3DAnmTransform* a : s_sling_bck) {
       if (a != nullptr && a->getKind() == 8) {
-        ZmSlingHoldRoot((J3DAnmTransformKey*)a, rest, heap);
+        ZmSlingHoldRoot(static_cast<J3DAnmTransformKey*>(a), rest, heap);
       }
     }
   }
@@ -558,7 +566,8 @@ J3DAnmTransform* zm_bow_item_anime(daPy_lk_c* b, u16 idx) {
   }
   s_sling_cur_tp = tp;
   s_sling_frame_scale = (ww && ww->getFrameMax() > 0)
-                            ? f32(tp->getFrameMax()) / f32(ww->getFrameMax())
+                            ? static_cast<f32>(tp->getFrameMax()) /
+                                  static_cast<f32>(ww->getFrameMax())
                             : 1.0f;
   return tp;
 }
@@ -573,13 +582,13 @@ f32 zm_item_anim_frame(daPy_lk_c* b, f32 frame) {
   s_sling_pull = 0.0f;
   if (s_sling_hold_end && s_sling_bck[1] != nullptr) {
     s_sling_pull = 1.0f;
-    return f32(s_sling_bck[1]->getFrameMax());
+    return static_cast<f32>(s_sling_bck[1]->getFrameMax());
   }
   const f32 f = frame * s_sling_frame_scale;
   if (s_sling_cur_tp != nullptr && s_sling_cur_tp == s_sling_bck[1] &&
       s_sling_cur_tp->getFrameMax() > 0) {
-    s_sling_pull =
-        std::clamp(f / f32(s_sling_cur_tp->getFrameMax()), 0.0f, 1.0f);
+    s_sling_pull = std::clamp(
+        f / static_cast<f32>(s_sling_cur_tp->getFrameMax()), 0.0f, 1.0f);
   }
   return f;
 }
@@ -638,8 +647,9 @@ void zm_bow_model_mtx(daPy_lk_c* b, MtxP hand) {
   mDoMtx_stack_c::copy(hand);
   mDoMtx_stack_c::transM(g_zm_sling_mount[0], g_zm_sling_mount[1],
                          g_zm_sling_mount[2]);
-  mDoMtx_stack_c::XYZrotM(s16(g_zm_sling_mount[3]), s16(g_zm_sling_mount[4]),
-                          s16(g_zm_sling_mount[5]));
+  mDoMtx_stack_c::XYZrotM(static_cast<s16>(g_zm_sling_mount[3]),
+                          static_cast<s16>(g_zm_sling_mount[4]),
+                          static_cast<s16>(g_zm_sling_mount[5]));
   if (b->checkBowAnime()) {
     // aiming: upright along his aim (WW's bow hand cants the bow as he draws; a
     // slingshot stays upright, user). In its own frame the shot leaves along
@@ -647,7 +657,7 @@ void zm_bow_model_mtx(daPy_lk_c* b, MtxP hand) {
     cXyz pos;
     mDoMtx_stack_c::multVecZero(&pos);
     mDoMtx_stack_c::transS(pos.x, pos.y, pos.z);
-    mDoMtx_stack_c::YrotM(s16(b->shape_angle.y + b->mBodyAngle.y));
+    mDoMtx_stack_c::YrotM(static_cast<s16>(b->shape_angle.y + b->mBodyAngle.y));
     mDoMtx_stack_c::XrotM(b->mBodyAngle.x);
     mDoMtx_stack_c::YrotM(-0x4000);
   }
@@ -721,9 +731,10 @@ BOOL zm_sling_shoot(daPy_lk_c* b) {
     }
     ::zm::Dev(
         "slingshot: seed {} from ({:.0f},{:.0f},{:.0f}) aim x {} y {}, {} seeds left",
-        seed ? "shot" : "NOT made", pos.x, pos.y, pos.z, int(b->mBodyAngle.x),
-        int(s16(b->shape_angle.y + b->mBodyAngle.y)),
-        int(::dComIfGs_getPachinkoNum()));
+        seed ? "shot" : "NOT made", pos.x, pos.y, pos.z,
+        static_cast<int>(b->mBodyAngle.x),
+        static_cast<int>(static_cast<s16>(b->shape_angle.y + b->mBodyAngle.y)),
+        static_cast<int>(::dComIfGs_getPachinkoNum()));
   }
   s_sling_loaded = false;
   b->onResetFlg0(daPy_lk_c::daPyRFlg0_ARROW_SHOOT);
@@ -758,7 +769,8 @@ int zm_bow_button(daPy_lk_c* b, u8 btn) {
   const bool aiming = b->mCurProc == daPy_lk_c::daPyProc_BOW_SUBJECT_e ||
                       b->mCurProc == daPy_lk_c::daPyProc_BOW_MOVE_e;
   ::zm::Dev("bow: {} pressed, item {:#x} -> {:#x}{}", btn == 0 ? "X" : "Y",
-            int(in_hand), int(other), aiming ? ", leaves the aim" : "");
+            static_cast<int>(in_hand), static_cast<int>(other),
+            aiming ? ", leaves the aim" : "");
   b->mReadyItemBtn = btn;
   b->setAnimeEquipItem();
   if (!aiming) {

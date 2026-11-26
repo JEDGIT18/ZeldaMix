@@ -100,9 +100,10 @@ void ZmSandFrame(daPy_lk_c* b) {
     ZmZ2LinkFrameworkOnce(a, map_info);
     if (s_sand_sink < -15.0f) {
       const int depth = cLib_minMaxLimit<int>(
-          int((128.0f * ((s_sand_sink + 15.0f) / (deep + 15.0f))) - 1.0f), -1,
-          0x7F);
-      a->mZ2Link.setSinkDepth(s8(depth));
+          static_cast<int>((128.0f * ((s_sand_sink + 15.0f) / (deep + 15.0f))) -
+                           1.0f),
+          -1, 0x7F);
+      a->mZ2Link.setSinkDepth(static_cast<s8>(depth));
     }
     if (std::fabs(before - s_sand_sink) > 0.01f && s_sand_sink < -15.0f) {
       a->seStartOnlyReverbLevel(::Z2SE_AL_SINK_SAND_LEVEL);
@@ -203,7 +204,7 @@ void ZmSandConcat(daPy_lk_c* b) {
     mDoMtx_stack_c::YrotM(b->shape_angle.y);
     mDoMtx_stack_c::XrotM(cM_deg2s(-kSandLeanBack * s_sand_lean));
     mDoMtx_stack_c::ZrotM(cM_deg2s(-kSandLeanSide * s_sand_lean));
-    mDoMtx_stack_c::YrotM(s16(-b->shape_angle.y));
+    mDoMtx_stack_c::YrotM(static_cast<s16>(-b->shape_angle.y));
   }
 }
 
@@ -260,16 +261,17 @@ void ZmSandTrace(::daAlink_c* a) {
              ey = c ? c->view.lookat.eye : cXyz::Zero;
   ::zm::Dev(
       "sand trace: proc {:#x} pos y {:.0f} sink {:.0f} attn y {:.0f} eyePos y {:.0f} subjEye y {:.0f} headTop y {:.0f} | cam centre y {:.0f} eye y {:.0f} dist {:.0f}",
-      int(a->mProcID), a->current.pos.y, a->mSinkShapeOffset,
+      static_cast<int>(a->mProcID), a->current.pos.y, a->mSinkShapeOffset,
       a->attention_info.position.y, a->eyePos.y, a->getSubjectEyePos()->y,
       a->mHeadTopPos.y, ce.y, ey.y, (ce - ey).abs());
   if (c != nullptr) {
-    ::dCamera_c& dc = ((::camera_process_class*)c)->mCamera;
+    ::dCamera_c& dc = (static_cast<::camera_process_class*>(c))->mCamera;
     ::zm::Dev(
         "sand trace: camera type {} mode {} state {} mapType {} | eye ({:.0f},{:.0f},{:.0f}) centre ({:.0f},{:.0f},{:.0f}) | puppet anim root y {:.0f}",
-        int(dc.mCurType), int(dc.mCurMode), int(dc.mCurState),
-        int(dc.mMapToolType), dc.mEye.x, dc.mEye.y, dc.mEye.z, dc.mCenter.x,
-        dc.mCenter.y, dc.mCenter.z,
+        static_cast<int>(dc.mCurType), static_cast<int>(dc.mCurMode),
+        static_cast<int>(dc.mCurState), static_cast<int>(dc.mMapToolType),
+        dc.mEye.x, dc.mEye.y, dc.mEye.z, dc.mCenter.x, dc.mCenter.y,
+        dc.mCenter.z,
         a->mpLinkModel ? a->mpLinkModel->getAnmMtx(0)[1][3] : 0.0f);
   }
 }
@@ -369,9 +371,9 @@ bool ZmPuppetSand(daPy_lk_c* b, int proc, int& cur_anm) {
   const f32 ww = k[0].ww + (k[1].ww - k[0].ww) * t;
   f32 offset = k[0].offset + (k[1].offset - k[0].offset) * t +
                s_lift * std::max(0.0f, 1.0f - f / 12.0f);
-  if (s_n < int(kSandMorf)) {  // with the pose's blend
+  if (s_n < static_cast<int>(kSandMorf)) {  // with the pose's blend
     ++s_n;
-    offset = s_off0 + (offset - s_off0) * (f32(s_n) / kSandMorf);
+    offset = s_off0 + (offset - s_off0) * (static_cast<f32>(s_n) / kSandMorf);
   }
   s_sand_sink = offset / kWwSandSinkScale;  // (ZmSandConcat draws it scaled)
   b->m34C2 = 1;
@@ -388,7 +390,7 @@ bool ZmPuppetSand(daPy_lk_c* b, int proc, int& cur_anm) {
           b->mAnmRatioUnder[daPy_lk_c::UNDER_MOVE0_e].getAnmTransform()) {
     tr->setFrame(ww);
   }
-  b->m3530 = b->m3532 = u16(ww);  // (its face)
+  b->m3530 = b->m3532 = static_cast<u16>(ww);  // (its face)
   if (kDevSandTraceOn && b->mpCLModel != nullptr) {
     const f32 sn = cM_ssin(b->shape_angle.y), cs = cM_scos(b->shape_angle.y);
     auto y = [&](int j, f32 along) {
