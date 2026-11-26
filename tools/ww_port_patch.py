@@ -521,7 +521,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "HD eye shapes",
     ),
     # Slopes: TP's maps expect TP's slide rule (steep untagged ground slides),
-    # see bridge.cpp.
+    # see bridge.cc.
     (
         r"if \(iVar2 != NULL && dComIfG_Bgsp\(\)->GetGroundCode\(mAcch\.m_gnd\) != 8 && iVar3 == 1\) \{",
         "if (iVar2 != NULL && ::zm::WwTpSlideGround(iVar2->GetNP()->y, dComIfG_Bgsp()->GetGroundCode(mAcch.m_gnd), iVar3)) { // [zeldamix] TP's slide rule",
@@ -2317,7 +2317,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         r"\1\2                if (ZmCutDownTrigger(this)) return true; // [zeldamix] TP's Ending Blow\2",
         "cut down trigger",
     ),
-    # WW's parry against TP's enemies (ww_parry.inc, tp_parry.cpp): TP's A label
+    # WW's parry against TP's enemies (ww_parry.inc, tp_parry.cc): TP's A label
     # + WW's chance sound when the chance shows, a trace when A takes it
     (
         r"(        dComIfGp_setDoStatus\(dActStts_PARRY_e\);)(\r?\n)(?!\s+ZmParryPrompt)",
@@ -2339,7 +2339,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "d_a_player_battle.inc",
     ),
     # ... the start aimed at the enemy, "behind it" = its far side from Link
-    # (tp_parry.cpp; a spinning enemy's facing means nothing), then the move
+    # (tp_parry.cc; a spinning enemy's facing means nothing), then the move
     # follows it every frame and the cut faces it (ww_parry.inc ZmParryTrack /
     # ZmParryCutAim; critic r2: aiming once missed TP's lunging enemies)
     # (these only in d_a_player_battle.inc: a 4th item names the one file a rule
@@ -2401,7 +2401,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "no ledge catch from a slide",
     ),
     # ---- Deku Leaf (WWITEMS 2026-10-30, d_a_player_fan.inc; TP side
-    # ww/tp_dekuleaf.cpp) ---- WW's squal (the gust's point wind: grass, flags)
+    # ww/tp_dekuleaf.cc) ---- WW's squal (the gust's point wind: grass, flags)
     # is TP's dKyw_plight_collision_set (same code and arguments)
     (
         r"(?<![:\w])dKyw_squal_set\(",
@@ -2409,26 +2409,26 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "squal = TP's plight collision set",
     ),
     # The gust's WW attack type AT_TYPE_WIND is 1 << 21 = TP's Iron Boots roll:
-    # off; TP colliders take its shape (Deku Leaf gust (tp_dekuleaf.cpp): TP's
+    # off; TP colliders take its shape (Deku Leaf gust (tp_dekuleaf.cc): TP's
     # gale + tornado winds, per-target lists)
     (
         r"(static dCcD_SrcCps l_fan_wind_cps_src = \{\r?\n(?:.*\r?\n){3}        /\* SrcObjAt  Type    \*/ )AT_TYPE_WIND,",
-        r"\g<1>0, // [zeldamix] TP's winds instead (tp_dekuleaf.cpp)",
+        r"\g<1>0, // [zeldamix] TP's winds instead (tp_dekuleaf.cc)",
         "leaf gust capsule: no WW wind type",
     ),
     (
         r"(static dCcD_SrcSph l_fan_wind_sph_src = \{\r?\n(?:.*\r?\n){3}        /\* SrcObjAt  Type    \*/ )AT_TYPE_WIND,",
-        r"\g<1>0, // [zeldamix] TP's winds instead (tp_dekuleaf.cpp)",
+        r"\g<1>0, // [zeldamix] TP's winds instead (tp_dekuleaf.cc)",
         "leaf burst sphere: no WW wind type",
     ),
     (
         r"^( +)dComIfG_Ccsp\(\)->SetMass\(&mFanWindCps, 1\);(\r?\n)(?! +::zm::FanWindCps)",
-        r"\1dComIfG_Ccsp()->SetMass(&mFanWindCps, 1);\2\1::zm::FanWindCps(sp94, sp88, in_f31, spC4); // [zeldamix] TP's gale + tornado wind (tp_dekuleaf.cpp)\2",
+        r"\1dComIfG_Ccsp()->SetMass(&mFanWindCps, 1);\2\1::zm::FanWindCps(sp94, sp88, in_f31, spC4); // [zeldamix] TP's gale + tornado wind (tp_dekuleaf.cc)\2",
         "leaf gust capsule -> TP winds",
     ),
     (
         r"^( +)dComIfG_Ccsp\(\)->SetMass\(&mFanWindSph, 1\);(\r?\n)(?! +::zm::FanWindSph)",
-        r"\1dComIfG_Ccsp()->SetMass(&mFanWindSph, 1);\2\1::zm::FanWindSph(mFanWindSph.GetC(), mFanWindSph.GetR()); // [zeldamix] TP's winds (tp_dekuleaf.cpp)\2",
+        r"\1dComIfG_Ccsp()->SetMass(&mFanWindSph, 1);\2\1::zm::FanWindSph(mFanWindSph.GetC(), mFanWindSph.GetR()); // [zeldamix] TP's winds (tp_dekuleaf.cc)\2",
         "leaf burst sphere -> TP winds",
     ),
     # His wind cylinder takes TP's winds as TP Link's does (d_a_alink.cpp
@@ -2478,7 +2478,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "leaf parachute model calc",
     ),
     # ---- Skull Hammer (WWITEMS 2026-10-30, d_a_player_hammer.inc; TP side
-    # ww/tp_hammer.cpp; user picks) ---- Its hits are TP's Ball and Chain's
+    # ww/tp_hammer.cc; user picks) ---- Its hits are TP's Ball and Chain's
     # (AT_TYPE_IRON_BALL; WW's AT_TYPE_SKULL_HAMMER 1 << 16 is TP's boomerang):
     # the smash and the jump smash at the thrown ball's power 3 (breaks TP's ice
     # walls), the side swing 2
@@ -2515,7 +2515,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # (d_a_cstatue.cpp, radius 240)
     (
         r"^(    if \(param_1 != NULL && m355C == 0\) \{(\r?\n))(?!        ::zm::HammerShock)",
-        r"\1        ::zm::HammerShock(*param_2); // [zeldamix] TP's statue ground shock (tp_hammer.cpp)\2",
+        r"\1        ::zm::HammerShock(*param_2); // [zeldamix] TP's statue ground shock (tp_hammer.cc)\2",
         "hammer ground shock",
     ),
     # The smash's whirl (HM_SENPU00, a stripe-cross ring of 36 particles under a
@@ -2523,7 +2523,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # wall (hammer critic r2); WWHD shows the lines and a light ring on the
     # ground only (_cache/rec/wwhd_hammer.mkv 6.9-7.0 s), which the other two
     # (HM_SENKO00 lines, HM_SYOGEKI00 ring) give: ::zm::HammerWhirl
-    # (ww/particle_tu.cpp) hides it (dev ZM_DEV_HAMSENPU=1 shows it)
+    # (ww/particle_tu.cc) hides it (dev ZM_DEV_HAMSENPU=1 shows it)
     (
         r"(emitter = dComIfGp_particle_setP1\(dPa_name::ID_IT_JN_HM_SENPU00, &local_38\);(\r?\n)(\s+)if \(emitter != NULL\) \{(\r?\n)(\s+))emitter->setGlobalRTMatrix\(mDoMtx_stack_c::get\(\)\);",
         r"\1::zm::HammerWhirl(emitter, mDoMtx_stack_c::get()); // [zeldamix] not drawn (WWHD)",
@@ -2538,7 +2538,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # Great Spin - cut type LARGE_TURN (sheets/cut_types.json cut_roll) at TP's
     # Great Spin power 4 for every sword (d_a_alink_cut.inc procCutTurnInit: atp
     # = 4 when checkCutLargeTurnState); WW's rules otherwise: learned bit 0B20
-    # (tp_magic.cpp HurricaneGrant), magic >= 2, -2, WW input, dizzy end) ----
+    # (tp_magic.cc HurricaneGrant), magic >= 2, -2, WW input, dizzy end) ----
     (
         r"(    mAtCyl\.SetR\(m35A4 \* 0\.5f\);(\r?\n))(    mProcVar0\.m34D0 = m_HIO->mCut\.mCutRoll\.m\.field_0x2;)",
         r"\1    mAtCyl.SetAtAtp(0x4); mAtCyl.SetAtSe(::dCcD_SE_SWORD); // [zeldamix] TP's Great Spin: power 4 every sword, sword hit sound (user pick)\2\3",
@@ -2560,7 +2560,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "normal spin: TP's sword hit sound",
     ),
     # ---- Fire / Ice / Light Arrows (WWITEMS2 2026-10-31, d_a_arrow.cpp; TP
-    # side ww/tp_magicarrows.cpp; user picks) ---- WW's elemental AT types (1 <<
+    # side ww/tp_magicarrows.cc; user picks) ---- WW's elemental AT types (1 <<
     # 18/19/20) are TP's electromagnet pull / Spinner / statue boss swing: his
     # magic arrows hit as TP arrows with TP's material (ZmArrowMtrl,
     # ww_arrow.inc); fire and ice at power 3 (TP 30, twice TP's arrow as WW's 4
@@ -2589,7 +2589,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "magic arrows: ring combo type",
     ),
     # TP's torches light from the Lantern's fire only: a fire arrow's hit lights
-    # them too (tp_magicarrows.cpp)
+    # them too (tp_magicarrows.cc)
     (
         r"^(            if \(hitActor\) \{(\r?\n))(?!                if \(mArrowType == TYPE_FIRE\) ::zm::FireArrowProbe)",
         r"\1                if (mArrowType == TYPE_FIRE) ::zm::FireArrowProbe(hitPos); // [zeldamix] TP's torches light\2",
@@ -2776,7 +2776,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "grappling hook: TP surface effects",
     ),
     # ---- Telescope (WWITEMS5 2026-11-02, procScope; TP side
-    # ww/tp_telescope.cpp; user picks: TP Hawkeye controls) ---- TP's Hawkeye is
+    # ww/tp_telescope.cc; user picks: TP Hawkeye controls) ---- TP's Hawkeye is
     # left with B or its own button again (procCoSubjectivity:
     # checkSetItemTrigger(HAWK_EYE)); WW leaves the telescope with B only - its
     # button leaves it too
@@ -2804,7 +2804,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # (critic r1) TP's Hawkeye turns with the main stick
     # (daAlink_c::setBodyAngleToCamera, TP's camera follows Link's camera
     # angles); WW's camera turned the GameCube telescope itself, and his body
-    # followed it: TP's rule instead (tp_telescope.cpp)
+    # followed it: TP's rule instead (tp_telescope.cc)
     (
         r"(?<!else )if \(dComIfGp_checkCameraAttentionStatus\(mCameraInfoIdx, dCamAttnStts_00000010_e\)\) \{(\r?\n)(\s+)shape_angle\.y = fopCamM_GetAngleY\(dComIfGp_getCamera\(mCameraInfoIdx\)\);(\r?\n)(\s+current\.angle\.y = shape_angle\.y;\r?\n\s+\}\r?\n    \}\r?\n    offNoResetFlg0\(daPyFlg0_SCOPE_CANCEL\);)",
         r"if (ZmTelescopeLook(this)) { // [zeldamix] TP Hawkeye: the main stick turns the view\1\2current.angle.y = shape_angle.y;\1        } else if (dComIfGp_checkCameraAttentionStatus(mCameraInfoIdx, dCamAttnStts_00000010_e)) {\1\2shape_angle.y = fopCamM_GetAngleY(dComIfGp_getCamera(mCameraInfoIdx));\3\4",
@@ -2815,7 +2815,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "int iVar2 = (int)uVar1; // [zeldamix] (abs of a 0/1)",
         "grappling hook: abs",
     ),
-    # ---- Hero's Charm (WWITEMS6 2026-11-02; TP side ww/tp_charm.cpp; user
+    # ---- Hero's Charm (WWITEMS6 2026-11-02; TP side ww/tp_charm.cc; user
     # picks: on X / Y, a press toggles it) ---- WW wears it from the Collection
     # screen (d_menu_collect.cpp: dComIfGs_onCollect(4, 1)), never from X / Y:
     # its button toggles worn / not worn where WW lets him change items

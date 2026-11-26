@@ -17,7 +17,7 @@
 // - the pull: his flight, hang, TP's boss hang as from land; a flight from the
 //   water isn't cut short by the water (checkPossibleWaterInMode:
 //   PROC_HOOKSHOT_FLY), and where it ends under water he swims
-// Included in player_tu.cpp after ww_zoraswim.inc, inside namespace ww.
+// Included in player_tu.cc after ww_zoraswim.inc, inside namespace ww.
 
 namespace {
 bool s_sh_fly = false;     // the flight (and the fall after it) began swimming

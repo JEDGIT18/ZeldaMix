@@ -1,5 +1,5 @@
 // TP's quicksand for WW Link (user: he wasn't affected; Arbiter's Grounds).
-// Included in player_tu.cpp after the player code, inside namespace ww.
+// Included in player_tu.cc after the player code, inside namespace ww.
 //
 // TP (d_a_alink.cpp setSandShapeOffset, checkRestartRoom, setNormalSpeedF): on
 // ground whose material is sand (GetPolyAtt0 3) Link's model sinks

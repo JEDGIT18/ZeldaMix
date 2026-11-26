@@ -1,5 +1,5 @@
 // TP's death (PROC_DEAD: procCoDeadInit / procCoDead, d_a_alink_demo.inc:2950)
-// as WW Link (R21). Included in player_tu.cpp inside namespace ww, before
+// as WW Link (R21). Included in player_tu.cc inside namespace ww, before
 // ww_puppet.inc.
 //
 // LOGIC = TP: TP Link runs procCoDead (game over screen, event camera 9, music,
@@ -16,7 +16,7 @@
 //   - FLG2_FORCE_GAMEOVER -> TP plays ANM_WAIT; return false so WW falls
 //     through.
 // Voices: TP procCoDeadInit calls voiceStart(Z2SE_AL_V_DIE / _SHORT, or
-// UNDER_WATER in water), which ww/tp_voices.cpp maps to WW voices 22 / 23
+// UNDER_WATER in water), which ww/tp_voices.cc maps to WW voices 22 / 23
 // whenever g_tp_exec_draws_ww is true (no double voice).
 
 namespace {

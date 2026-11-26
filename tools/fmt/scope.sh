@@ -4,13 +4,10 @@
 # minus what .clang-format-ignore lists (generated files, compat/excluded, the
 # four files copied from tww). mod/ww/tww is never in it. Keep the filters
 # here, .clang-format-ignore, CPPLINT.cfg and .clang-tidy in step.
-# Also takes the .cc / .h names of a later file rename.
 set -euo pipefail
 tree=$1; out=$2
-git -C "$tree" ls-files -- 'mod/src/*.cpp' 'mod/src/*.hpp' 'mod/src/*.inc' \
-    'mod/src/*.cc' 'mod/src/*.h' \
-    'tools/convert_cli/*.cpp' 'tools/convert_cli/*.cc' \
-    'tools/convert_cli/*.hpp' 'tools/convert_cli/*.h' \
-  | grep -vE '^mod/src/gen/|\.gen\.(hpp|h|inc)$|^mod/src/ww/compat/excluded/' \
-  | grep -vE '^mod/src/ww/compat/(ww_event_flags\.(hpp|h|inc)|ww_jgeometry\.(hpp|h)|ww_particle_name\.(hpp|h|inc)|ww_particle_name_tables\.inc)$' \
+git -C "$tree" ls-files -- 'mod/src/*.cc' 'mod/src/*.h' \
+    'mod/src/*.inc' 'tools/convert_cli/*.cc' 'tools/convert_cli/*.h' \
+  | grep -vE '^mod/src/gen/|\.gen\.(h|inc)$|^mod/src/ww/compat/excluded/' \
+  | grep -vE '^mod/src/ww/compat/(ww_event_flags\.(h|inc)|ww_jgeometry\.h|ww_particle_name\.(h|inc)|ww_particle_name_tables\.inc)$' \
   > "$out"

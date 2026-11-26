@@ -1,5 +1,5 @@
 // Wind Waker's toon-lit smoke particle (dPa_smokePcallBack::draw, included by
-// particle_tu.cpp inside namespace ww before d_particle.cpp). tww never
+// particle_tu.cc inside namespace ww before d_particle.cpp). tww never
 // decompiled it; this is ZeldaMix's own version, built for what WW's emitter
 // callback (smokeEcallBack) sets up around it: vertices with position, normal,
 // colour and texcoord; colour channel 0 lit by light 0 (material = vertex

@@ -4,18 +4,18 @@
 // the Clawshot (d_a_e_mm_mt.cpp e_mm_hookCheck, when the hook carry ends), the
 // hookshot bomb (d_a_nbomb.cpp). TP Link's own grab code doesn't run for him,
 // so TP's setForceGrab left the helmet "carried" by nobody, floating where his
-// hookshot let go of it. While he is active the call comes here (ww/tp_grab.cpp
+// hookshot let go of it. While he is active the call comes here (ww/tp_grab.cc
 // hook): he catches it WW style - he holds it over his head with WW's grab
 // procs (procGrabWait and the moves with the grab upper body), A throws it
 // (procGrabThrow), R puts it down - and TP's actor sees what TP Link's grab
 // would give it (carry-now status, its position set at his hands every frame by
 // WW's setGrabItemPos).
-// Included in player_tu.cpp after ww_himo2.inc; it leaves namespace ww briefly
+// Included in player_tu.cc after ww_himo2.inc; it leaves namespace ww briefly
 // for declarations in namespace zm.
 
 }  // namespace ww
 namespace zm {
-bool TpSwitchBall(fopAc_ac_c* actor);  // tp_sw_ball.cpp: a ball switch's ball
+bool TpSwitchBall(fopAc_ac_c* actor);  // tp_sw_ball.cc: a ball switch's ball
 // what TP Link holds for him to take
 fopAc_ac_c* TpGrabTakeBack(fopAc_ac_c* ww_held);
 void TpGrabMirror(fopAc_ac_c* ww_held);  // TP Link's grab holds what he holds
@@ -214,7 +214,7 @@ void ZmGrabExecute(daPy_lk_c* link) {
 // pumpkins... The pick-ups, the catch, the arms carry and the cucco glide are
 // not his yet (user 2026-10-29: liftable objects only) - no prompt for those.
 // TP's objects ask TP Link's grab (getGrabActorID): it mirrors his
-// (tp_sw_ball.cpp TpGrabMirror). (The Helmasaur helmet and Ordon's cradle
+// (tp_sw_ball.cc TpGrabMirror). (The Helmasaur helmet and Ordon's cradle
 // stay as before: the helmet's carry is its own, the cradle carries like a TP
 // chicken.)
 bool ZmWwLiftable(daPy_lk_c* link, fopAc_ac_c* actor) {
@@ -451,7 +451,7 @@ void ZmTpGrabThrow(daPy_lk_c* link, fopAc_ac_c* held) {
 }
 
 // Where TP Link holds a load while carrying it, for its collider
-// (ww/tp_lift.cpp, after the TP object's execute; its model stays in his
+// (ww/tp_lift.cc, after the TP object's execute; its model stays in his
 // hands). WW Link holds his loads 113 above his feet (heavy ones 86), TP Link
 // standing 179 above his feet, 1-3 ahead (small pots, boxes, big pots, barrels,
 // Deku nuts; the iron ball 181) - right on top of his body's three TG cylinders
@@ -615,7 +615,7 @@ void ZmGrabAfter(::daAlink_c* tp, daPy_lk_c* link) {
 
 // TP's event while TP Link holds his load for him (a Sol carried through a
 // door, a pot while an NPC talks: TP's event keeps TP Link's grab,
-// tp_sw_ball.cpp TpGrabHandover): WW Link, drawn in TP Link's place, holds it
+// tp_sw_ball.cc TpGrabHandover): WW Link, drawn in TP Link's place, holds it
 // over his head as before the event - WW's carry upper body, and the ball at
 // his hands by WW's setGrabItemPos in his frame (TP's own put it at TP Link's
 // unseen hands, over the puppet's head). Called before (after = false) and

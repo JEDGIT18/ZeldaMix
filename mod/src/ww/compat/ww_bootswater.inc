@@ -3,11 +3,11 @@
 // swims; TP Link keeps them on and walks the bottom: his land moves with TP's
 // water gravity and fall speed (d_a_alink.cpp setSpecialGravity:
 // FLG0_WATER_IN_MOVE -> mSwim mBootsGravity / mBootsMaxFallSpeed), the air
-// meter counting down (checkOxygenTimer; out of air = TP's death, hooks.cpp
+// meter counting down (checkOxygenTimer; out of air = TP's death, hooks.cc
 // handoff), only TP's water items (checkAcceptUseItemInWater: boots, water
 // bombs, clawshot), boots put on while swimming sink him, boots taken off float
 // him up (procSwimUp). TP's numbers are read from TP Link's own tables.
-// Included in player_tu.cpp after the player code, inside namespace ww.
+// Included in player_tu.cc after the player code, inside namespace ww.
 
 namespace {
 // walking under water with the boots (TP: FLG0_WATER_IN_MOVE)
@@ -486,7 +486,7 @@ void ZmLavaCheck(daPy_lk_c* b) {
 }
 
 // TP's death when out of air (daAlink_c::checkDeadHP: meter shown and empty) -
-// hooks.cpp hands off
+// hooks.cc hands off
 bool ZmOutOfAir() {
   return ::dComIfGp_getOxygenShowFlag() && ::dComIfGp_getNowOxygen() == 0 &&
          ::dComIfGp_getOxygen() == 0;

@@ -2,7 +2,7 @@
 // rod actor (MG_ROD, d_a_mg_rod.cpp) and TP's rules, TP's rod toon-lit, WW
 // poses picked against TP Link's (hold waittakt, cast ropethrowwait >
 // ropethrow, wait salvrwait, reel walkpull; hold changed to waitboko by the
-// user). Included in player_tu.cpp after the player code, inside namespace ww.
+// user). Included in player_tu.cc after the player code, inside namespace ww.
 //
 // TP Link's rod is a TP actor he holds (daAlink_c::setGroundFishingRodActor:
 // fopAcM_create(MG_ROD, 0xFFFF011D, &mLeftHandPos) + initFishingRodHand, kept

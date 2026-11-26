@@ -12,7 +12,7 @@ set(TWW_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../tww" CACHE PATH "Path to the zeld
 
 add_subdirectory("${DUSK_DIR}/sdk" dusk-sdk EXCLUDE_FROM_ALL)
 
-file(GLOB_RECURSE ZM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+file(GLOB_RECURSE ZM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cc")
 
 add_mod(zeldamix_wwlink
     FEATURES game fmt
@@ -21,5 +21,5 @@ add_mod(zeldamix_wwlink
     RES_DIR  res
 )
 target_include_directories(zeldamix_wwlink PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_SOURCE_DIR}")
-# Dusklight's own settings (dusk/settings.h: the Quick Transform setting), for ww/tp_wolf.cpp only
-set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/src/ww/tp_wolf.cpp" PROPERTIES INCLUDE_DIRECTORIES "${DUSK_DIR}/src")
+# Dusklight's own settings (dusk/settings.h: the Quick Transform setting), for ww/tp_wolf.cc only
+set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/src/ww/tp_wolf.cc" PROPERTIES INCLUDE_DIRECTORIES "${DUSK_DIR}/src")

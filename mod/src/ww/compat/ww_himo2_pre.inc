@@ -1,5 +1,5 @@
 // His Grappling Hook (tww d_a_himo2.cpp, inside namespace ww, before it in
-// player_tu.cpp).
+// player_tu.cc).
 //
 // User picks (2026-11-01): the hook latches onto TP's OVERHEAD Clawshot
 // surfaces (BG polygons TP's Clawshot sticks to - dBgS ChkPolyHSStick +

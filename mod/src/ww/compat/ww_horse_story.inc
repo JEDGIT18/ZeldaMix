@@ -18,7 +18,7 @@
 //                            the anim's end)
 //   HORSERAISE=bck,from,to   his sword raised at a gallop
 
-// ww/tp_horse_story.cpp (lab helpers on TP's actors)
+// ww/tp_horse_story.cc (lab helpers on TP's actors)
 void ZmHstoryTpLab(::daAlink_c* a);
 
 // HORSERODEO=anm,frame,blend,rollDeg,armDeg,lift

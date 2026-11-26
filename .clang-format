@@ -7,7 +7,7 @@ BasedOnStyle: Google
 Standard: c++20
 ColumnLimit: 80
 
-# Includes: the order is deliberate in places (mod.hpp before the game
+# Includes: the order is deliberate in places (mod.h before the game
 # headers, .inc fragments inside namespace ww). Never sort, never regroup.
 SortIncludes: Never
 IncludeBlocks: Preserve

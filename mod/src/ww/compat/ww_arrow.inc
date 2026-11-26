@@ -1,5 +1,5 @@
 // WW Link's arrows (tww d_a_arrow.cpp, inside namespace ww): what the arrow
-// needs from WW's engine, in TP's terms. Included in player_tu.cpp before the
+// needs from WW's engine, in TP's terms. Included in player_tu.cc before the
 // arrow's code.
 
 constexpr f32 FLOAT_MAX = 3.402823466e+38f;  // tww's
@@ -10,12 +10,12 @@ constexpr f32 FLOAT_MAX = 3.402823466e+38f;  // tww's
 #define REG8_F(i) 0.0f
 
 // Elemental arrows (fire/ice/light, user picks 2026-10-30): WW's scene tint
-// where they land (ww/tp_magicarrows.cpp); the WW effect actors TP has no
+// where they land (ww/tp_magicarrows.cc); the WW effect actors TP has no
 // profile for (ARROW_LIGHTEFF, ARROW_ICEEFF) run hosted (ww_actors.inc).
 }  // namespace ww
 namespace zm {
-void ArrowTintOn(int mode);  // ww/tp_magicarrows.cpp
-// ww/tp_magicarrows.cpp: TP's torches light (lantern-type fire)
+void ArrowTintOn(int mode);  // ww/tp_magicarrows.cc
+// ww/tp_magicarrows.cc: TP's torches light (lantern-type fire)
 void FireArrowProbe(const cXyz& pos);
 }  // namespace zm
 namespace ww {

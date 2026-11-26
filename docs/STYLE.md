@@ -18,12 +18,12 @@ guides' own headings.
 
 | Part | Treated as |
 |---|---|
-| `mod/src/**` (`.cpp`, `.hpp`, `.inc`) and `tools/convert_cli/*.cpp` | our C++: formatted and linted (160 files) |
+| `mod/src/**` (`.cc`, `.h`, `.inc`) and `tools/convert_cli/*.cc` | our C++: formatted and linted (160 files) |
 | `tools/*.py`, `tools/fmt/*.py` | our Python: formatted and linted |
-| `mod/src/gen/*`, `*.gen.hpp` | generated: change the generator in `tools/`, never the output |
+| `mod/src/gen/*`, `*.gen.h`, `*.gen.inc` | generated: change the generator in `tools/`, never the output |
 | `mod/ww/tww/**` | vendored zeldaret/tww: keeps its own style; only the port tools (`tools/ww_*.py`) write there |
 | `mod/src/ww/compat/excluded/**` | tww's player parts the build leaves out, kept for reference |
-| `mod/src/ww/compat/ww_event_flags.inc`, `ww_particle_name.inc`, `ww_particle_name_tables.inc`, `ww_jgeometry.hpp` | copied from tww (CC0) as data tables: tww's layout and tww's names. Their file names follow our rules and `ww_jgeometry.hpp` has a guard |
+| `mod/src/ww/compat/ww_event_flags.inc`, `ww_particle_name.inc`, `ww_particle_name_tables.inc`, `ww_jgeometry.h` | copied from tww (CC0) as data tables: tww's layout and tww's names. Their file names follow our rules and `ww_jgeometry.h` has a guard |
 | `sheets/*.json` | data |
 
 `tools/fmt/scope.sh`, `.clang-format-ignore`, `CPPLINT.cfg` (with the ones in
@@ -65,10 +65,10 @@ developer prompt:
     cmake -S mod -B build/tidy -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo ^
       -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl ^
       -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-    clang-tidy -p build/tidy --quiet mod/src/<file>.cpp
-    clang-tidy --quiet tools/convert_cli/main.cpp -- --driver-mode=cl /std:c++20 /EHsc /utf-8 /Imod/src
+    clang-tidy -p build/tidy --quiet mod/src/<file>.cc
+    clang-tidy --quiet tools/convert_cli/main.cc -- --driver-mode=cl /std:c++20 /EHsc /utf-8 /Imod/src
 
-(`.inc` and `.hpp` files are checked through the `.cpp` units that include
+(`.inc` and `.h` files are checked through the `.cc` units that include
 them.) Over all 61 units it reports today (distinct places): naming 3,086,
 casts 1,714, dynamic initialisers of globals 89, static objects with
 destructors 57, `long` 26, implicit conversion 1. Almost all of it is work
@@ -100,7 +100,7 @@ say otherwise.
 
 1. **Include order** ("Names and Order of Includes"). Order kept as written;
    clang-format never sorts (`SortIncludes: Never`). `dolphin/types.h` does
-   `#define nullptr NULL` under MSVC, so `mod.hpp` (fmt) must come before
+   `#define nullptr NULL` under MSVC, so `mod.h` (fmt) must come before
    every game header; Google's order would break 45 of 47 files. cpplint:
    120 findings, filtered.
 2. **Long string literals** ("Line Length"). 345 lines are over 80 columns,
@@ -112,13 +112,13 @@ say otherwise.
    Every other line is at most 80 columns (`#include` lines included).
 3. **`.inc` fragments and unity units** ("Self-contained Headers").
    81 `.inc` files in scope are textual parts of the unit that includes them
-   (most inside `namespace ww`, in `ww/player_tu.cpp`); 34 must be, because
+   (most inside `namespace ww`, in `ww/player_tu.cc`); 34 must be, because
    they define members of the vendored player class or share unnamed-
    namespace items, and splitting the rest changes the object code. They have
-   no guards and rely on their includer's includes. `ww/player_tu.cpp` and
-   `ww/particle_tu.cpp` compile 27 vendored tww `.cpp` files as one unit.
-   Three generated headers are fragments too (`ww_absent.gen.hpp`,
-   `ww_enums.gen.hpp`, `ww_res_tables.gen.hpp`).
+   no guards and rely on their includer's includes. `ww/player_tu.cc` and
+   `ww/particle_tu.cc` compile 27 vendored tww `.cpp` files as one unit.
+   Three generated headers are fragments too (`ww_absent.gen.inc`,
+   `ww_enums.gen.inc`, `ww_res_tables.gen.inc`).
    *If the file-rename phase merges, these three become `.gen.inc`.*
 4. **Static objects that are not trivially destructible** ("Static and
    Global Variables"). 57 (section 5). Dusklight unloads the DLL at quit and
@@ -126,17 +126,17 @@ say otherwise.
    (`*new T`) would leak on every disable (one table is about 16 MB). No new
    ones. Also 89 dynamic initialisers of namespace-scope variables (mostly
    game-type default constructors and `getenv` reads). Two depend on order,
-   each inside one file (`ww/ww_lockon_camera.cpp`: a reader below the value
-   it reads; `ww/sound.cpp`: `g_bank` takes the address of `g_waveBank`).
+   each inside one file (`ww/ww_lockon_camera.cc`: a reader below the value
+   it reads; `ww/sound.cc`: `g_bank` takes the address of `g_waveBank`).
 5. **Exceptions** ("Exceptions"). 69 `throw`, 19 `try` / `catch`, only in
    `mod/src/hd` and `tools/convert_cli`, whose error handling is built on them.
    `/EHsc` stays ("Windows Code" allows it for the STL).
 6. **RTTI** ("Run-Time Type Information"). 2 `dynamic_cast` in a dev-only
-   scan of TP's collision classes (`hooks.cpp`).
+   scan of TP's collision classes (`hooks.cc`).
 7. **`<filesystem>`** ("Disallowed standard library features"). 60 uses in
-   8 files (`devlog.cpp`, `state.cpp`, `hd/archive.cpp`, `hd/convert.cpp`,
-   `hd/item_icons.cpp`, `link/hd_link.cpp`, `ww/resources.cpp`,
-   `tools/convert_cli/main.cpp`); replacing it rewrites the converter's file
+   8 files (`devlog.cc`, `state.cc`, `hd/archive.cc`, `hd/convert.cc`,
+   `hd/item_icons.cc`, `link/hd_link.cc`, `ww/resources.cc`,
+   `tools/convert_cli/main.cc`); replacing it rewrites the converter's file
    handling. No new files.
 8. **Names shaped like the foreign API** ("Exceptions to Naming Rules").
    Kept as they are, and hidden from clang-tidy by ignore patterns:
@@ -181,7 +181,7 @@ say otherwise.
     project prefix, so `build/header_guard` is filtered.
 14. **Classes with public data** ("Access Control", "Structs vs. Classes").
     `hd::Writer` (`buf_`, used from outside 41 times), `WwWaveHandle`
-    (`wave_`) and `ZmButton` (`tp_collect.cpp`) are classes whose members are
+    (`wave_`) and `ZmButton` (`tp_collect.cc`) are classes whose members are
     all public; their data members carry the class member's trailing `_`.
 15. **Weak names** ("Choosing Names"). Names were converted by case only, so
     decompiler and Hungarian leftovers stay: about 200 names contain a one-
@@ -202,7 +202,7 @@ say otherwise.
     - one post-increment whose value is unused: `mLoopCount++`
       (`ww/compat/ww_anime_sound.inc:105`, a WW stand-in member;
       "Preincrement and Predecrement");
-    - 7 functional casts in `ww/particle_tu.cpp` (lines 154, 230, 231, 253,
+    - 7 functional casts in `ww/particle_tu.cc` (lines 154, 230, 231, 253,
       254: `u16(x)`, `u32(x)`, `size_t(x)`); re-spelling them moves the
       object's constants ("Casting").
 18. **Warnings** ("Windows Code": level 3, warnings as errors). The build runs
@@ -233,9 +233,6 @@ own proof. Each line says what changes when that step merges.
 - **Hand-written prototypes** ("Include What You Use"): about 263 prototypes
   of our functions are written next to their callers instead of in a
   header. *When the module headers merge: they move into headers.*
-- **`.cc` / `.h` file names** ("File Names"): files are `.cpp` / `.hpp`.
-  *When the file rename merges: `.cc` / `.h`, and the guard spellings are
-  already right.*
 
 ### 4.3 cpplint suppressions in the code
 
@@ -244,15 +241,15 @@ carry a `NOLINT` with its reason on (or just above) the line:
 
 | Category | Count | Where and why |
 |---|---:|---|
-| `build/include_what_you_use` | 6 | the header comes through `mod.hpp`: `debug_dump.cpp`, `mod.cpp`, `ww/tp_camera.cpp` have no standard-header block to add it to (exception 1); in `ww/particle_tu.cpp` (2) and `ww/tp_sw_ball.cpp` the include in the top block changes the object (string-literal and linker-directive order) |
+| `build/include_what_you_use` | 6 | the header comes through `mod.h`: `debug_dump.cc`, `mod.cc`, `ww/tp_camera.cc` have no standard-header block to add it to (exception 1); in `ww/particle_tu.cc` (2) and `ww/tp_sw_ball.cc` the include in the top block changes the object (string-literal and linker-directive order) |
 | `runtime/int` | 7 | `long` that holds what `std::ftell`, `std::strtol`, `std::strtoul` return (exception 11) |
 | `build/c++17` | 8 | the 8 `#include <filesystem>` lines (exception 7) |
-| `runtime/string` | 4 | the four global `std::string` in `state.cpp` (exception 4) |
+| `runtime/string` | 4 | the four global `std::string` in `state.cc` (exception 4) |
 | `runtime/printf` | 1 | a bounded `strcpy` in `ww/compat/ww_tpshield.inc` (`%15[a-z]` into 16 bytes) |
-| `whitespace/braces` | 1 block | `kLines` in `ww/tp_shade_text.cpp`: clang-format sets its opening brace on a line of its own (exception 2); `NOLINTBEGIN` / `NOLINTEND`, as clang-format moves a trailing comment off that line |
+| `whitespace/braces` | 1 block | `kLines` in `ww/tp_shade_text.cc`: clang-format sets its opening brace on a line of its own (exception 2); `NOLINTBEGIN` / `NOLINTEND`, as clang-format moves a trailing comment off that line |
 
 Not reported because `build/include` is off in `mod/src/ww`: one duplicate
-include in `ww/player_tu.cpp` (`JSystem/JKernel/JKRExpHeap.h`, again after
+include in `ww/player_tu.cc` (`JSystem/JKernel/JKRExpHeap.h`, again after
 `}  // namespace ww`, below the file's `VERSION` macro switches).
 
 ### 4.4 cpplint categories turned off, and why
@@ -262,7 +259,7 @@ include in `ww/player_tu.cpp` (`JSystem/JKernel/JKRExpHeap.h`, again after
 | `legal/copyright` | all | exception 12 |
 | `build/include_order` | all | exception 1 |
 | `build/header_guard` | all | exception 13 |
-| `build/include_subdir` | all | false: `mod.hpp` sits at the include root, so `#include "mod.hpp"` is its full path (48) |
+| `build/include_subdir` | all | false: `mod.h` sits at the include root, so `#include "mod.h"` is its full path (48) |
 | `whitespace/line_length` | all | exception 2; clang-format holds every other line to 80 |
 | `whitespace/indent`, `indent_namespace` | all | clang-format owns indentation; cpplint reads continuation lines as indented code (25, all false) |
 | `readability/casting` | all | false on function types in hook macros (`DEFINE_HOOK_SYMBOL(..., int(daArrow_c*), ...)`, 27) and on `&static_cast<T*>(p)->m` (2); clang-tidy checks casts |
@@ -277,10 +274,10 @@ destructors). "local" = function-local `static`.
 
 | File | Variables |
 |---|---|
-| `devpad.cpp` | `s_ev` (vector) |
-| `hooks.cpp` | local `s_list` (vector) |
-| `link/hd_link.cpp` | `g_hdLink` (HdLink: vectors, map, string, unique_ptrs); local `s_done` (vector) |
-| `state.cpp` | `g_thread` (thread); `g_msg`, `g_error`, `g_cacheDir`, `g_requestedGameDir` (string) |
+| `devpad.cc` | `s_ev` (vector) |
+| `hooks.cc` | local `s_list` (vector) |
+| `link/hd_link.cc` | `g_hdLink` (HdLink: vectors, map, string, unique_ptrs); local `s_done` (vector) |
+| `state.cc` | `g_thread` (thread); `g_msg`, `g_error`, `g_cacheDir`, `g_requestedGameDir` (string) |
 | `ww/compat/ww_body.inc` | locals `s_table`, `s_torso`, `s_ids`, `s_list` (vectors) |
 | `ww/compat/ww_cannon.inc` | local `s_last` (string) |
 | `ww/compat/ww_clothes.inc` | `s_greenTunic` (vector) |
@@ -293,17 +290,17 @@ destructors). "local" = function-local `static`.
 | `ww/compat/ww_magne.inc` | `s_zmMagnePoly`, `s_zmFlyPoly` (TP `cBgS_PolyInfo`) |
 | `ww/compat/ww_sw_turn.inc` | local `s_foes` (vector) |
 | `ww/compat/ww_swordskill.inc` | `s_spinSph` (TP `dCcD_Sph`) |
-| `ww/particle_tu.cpp` | `g_particlePacket` (a TP `J3DPacket`); locals `s_off`, `s_seen` (vectors) |
-| `ww/resources.cpp` | `g_link`, `g_bti` (maps), `g_files` (vector), `g_animThread` (thread), `g_animFiles` (unordered_map, about 16 MB) |
-| `ww/sound.cpp` | `g_data` (SoundData), `g_handles` (vector), `g_waveBank`, `g_bank`, `g_sounds` (vector of unique_ptr), `g_update`, `g_install` (UpdateCmd); local `s_unmapped` (vector) |
-| `ww/tp_charm.cpp` | `g_seen` (unordered_map) |
-| `ww/tp_collect.cpp` | `g_look` (Look) |
-| `ww/tp_horse_story.cpp` | local `s_path` (vector) |
-| `ww/tp_ring.cpp` | locals `s_cache` (vector), `s_text[kRingCount]` (string) |
-| `ww/tp_shade_text.cpp` | `g_built` (map) |
-| `ww/tp_sw_ball.cpp` | local `s_last` (string) |
-| `ww/tp_voices.cpp` | two locals `s_seen` (vector) |
-| `ww/ww_attention.cpp` | `g_cur` (holds a TP `mDoExt_bckAnm`) |
+| `ww/particle_tu.cc` | `g_particlePacket` (a TP `J3DPacket`); locals `s_off`, `s_seen` (vectors) |
+| `ww/resources.cc` | `g_link`, `g_bti` (maps), `g_files` (vector), `g_animThread` (thread), `g_animFiles` (unordered_map, about 16 MB) |
+| `ww/sound.cc` | `g_data` (SoundData), `g_handles` (vector), `g_waveBank`, `g_bank`, `g_sounds` (vector of unique_ptr), `g_update`, `g_install` (UpdateCmd); local `s_unmapped` (vector) |
+| `ww/tp_charm.cc` | `g_seen` (unordered_map) |
+| `ww/tp_collect.cc` | `g_look` (Look) |
+| `ww/tp_horse_story.cc` | local `s_path` (vector) |
+| `ww/tp_ring.cc` | locals `s_cache` (vector), `s_text[kRingCount]` (string) |
+| `ww/tp_shade_text.cc` | `g_built` (map) |
+| `ww/tp_sw_ball.cc` | local `s_last` (string) |
+| `ww/tp_voices.cc` | two locals `s_seen` (vector) |
+| `ww/ww_attention.cc` | `g_cur` (holds a TP `mDoExt_bckAnm`) |
 
 *When the static renames merge, these names change to `lower_case` after
 the prefix (`g_hd_link`, `s_green_tunic`); the list stays the same.*
@@ -317,10 +314,10 @@ the prefix (`g_hd_link`, `s_green_tunic`); the list stays the same.*
   static variables `g_` / `s_` + `lower_case`; constants with static storage
   `kCamelCase`; enumerators `kCamelCase`; macros `ZM_UPPER_CASE`. Foreign-
   shaped names only where we stand in for a TP / WW name.
-- Headers: a real header is `.hpp` with a `ZELDAMIX_<PATH>_<FILE>_H_` guard;
+- Headers: a real header is `.h` with a `ZELDAMIX_<PATH>_<FILE>_H_` guard;
   a file meant to be included in the middle of another is `.inc`.
 - Declare our functions in a header, never by a prototype next to the caller.
-- `mod.hpp` first, then the game headers; never sort includes.
+- `mod.h` first, then the game headers; never sort includes.
 - No new static objects with destructors, no new `<filesystem>` users, no
   exceptions outside `mod/src/hd` and `tools/convert_cli`, no `dynamic_cast`.
 - Casts: `static_cast` and friends, never `T(x)` or `(T)x` for built-in

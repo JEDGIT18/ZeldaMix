@@ -1,5 +1,5 @@
 // TP's Master Sword pedestal and the sword / rod revive as WW Link (cutscene
-// group C, user picks 2026-10-22). Included in player_tu.cpp inside namespace
+// group C, user picks 2026-10-22). Included in player_tu.cc inside namespace
 // ww, after ww_cs_scripted.inc (its WW demo animations) and before
 // ww_puppet.inc.
 //

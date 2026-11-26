@@ -1,7 +1,7 @@
 // TP's Wooden Sword (dItemNo_WOOD_STICK_e) on WW Link: TP's own model (al_SWB,
 // in TP Link's clothes archive - d_a_alink_wolf.inc loads it from mArcName)
 // shaded like his HD gear (the Slingshot's way: ZmToonModelData). Included
-// at the end of player_tu.cpp, after ww_body.inc. User picks 2026-11-03:
+// at the end of player_tu.cc, after ww_body.inc. User picks 2026-11-03:
 //  - LOGIC stays TP's sword: WW's sword moves run (sheets/equipment.json: WW
 //    Hero's Sword code), TP's attack power.
 //  - Drawn: TP's sword in his hand at the Hero's Sword grip, lined up on the
@@ -25,7 +25,7 @@
 //    green parry-chance flash stays (a gameplay cue), on the blade; no other
 //    blade glow. TP's Wooden Sword icon stays on B (TP's HUD).
 // Port rules (tools/ww_port_patch.py, "Wooden Sword"); draw:
-// zm::WwWoodDrawList (hooks.cpp, and the Collection screen's preview,
+// zm::WwWoodDrawList (hooks.cc, and the Collection screen's preview,
 // ww_linkswitch.inc). Lab: ZM_DEV_EQUIP=3 (Wooden Sword + Wooden Shield),
 // ZM_DEV_WOODTRACE=1 (place / tip trace), ZM_DEV_WOODPARRY=1 (the flash
 // whenever locked on, without waiting for an enemy's parry chance:
@@ -298,7 +298,7 @@ BOOL ZmWoodParryFlash(daPy_lk_c* b) {
     return FALSE;
   }
   // Lab: ZM_DEV_WOODPARRY=1 - the flash whenever he is locked on, to see it
-  // without waiting for a TP enemy's parry chance (tp_parry.cpp / ww_parry.inc)
+  // without waiting for a TP enemy's parry chance (tp_parry.cc / ww_parry.inc)
   static const bool kDevWoodParryOn =
       std::getenv("ZM_DEV_WOODPARRY") != nullptr;
   const bool chance = kDevWoodParryOn
@@ -379,7 +379,7 @@ void ZmWoodCharged(daPy_lk_c* b) {
 }  // namespace ww
 
 namespace zm {
-// His draw list (hooks.cpp after WwBodyDrawList; the Collection screen's
+// His draw list (hooks.cc after WwBodyDrawList; the Collection screen's
 // preview): with the Wooden Sword, TP's sword instead of the Hero's Sword - in
 // his hand (blade swa; hilt swgripa dropped) or on his back (hilt swgripa); no
 // Hero's glow, stab flash or sheath. Without TP's model (not loaded) the Hero's

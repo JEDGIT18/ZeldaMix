@@ -1,6 +1,6 @@
 // WW Link's shadow: TP's real-time shadow (dDlst_shadowControl_c) cast by his
 // WW HD models. TP's daAlink_c::draw is replaced while WW Link is shown
-// (hooks.cpp), so TP's shadowDraw never runs, and WW's own draw() (drawShadow)
+// (hooks.cc), so TP's shadowDraw never runs, and WW's own draw() (drawShadow)
 // isn't run either. This follows TP's daAlink_c::shadowDraw (d_a_alink.cpp):
 // when there is a shadow (also in first person, as TP), the water fade, Epona,
 // Midna drawn as his shadow, TP's lantern / Ball and Chain / spinner; with WW's
@@ -9,10 +9,10 @@
 // field_0x10 = 700 (TP Link 800), ground = hang ground while hanging). TP's
 // lighting decides the rest (light direction, density, darkness): link->tevStr,
 // which HdLink::DrawModel has just set (settingTevStruct). Called from
-// hooks.cpp after his models. list/effect/n = the models drawn with him
+// hooks.cc after his models. list/effect/n = the models drawn with him
 // (WwBodyDrawList); cl_drawn = cl was drawn this frame (else its view
 // matrices are brought up to date here).
-// Included in player_tu.cpp at global scope, after ww_body.inc; it opens
+// Included in player_tu.cc at global scope, after ww_body.inc; it opens
 // namespace zm itself.
 namespace zm {
 // Casts his shadow for this frame, or none where TP Link casts none.

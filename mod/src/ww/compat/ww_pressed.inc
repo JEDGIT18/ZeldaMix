@@ -15,7 +15,7 @@
 // has the same case (procLargeDamageUp_init(-4): ANM_DAMFBUP on his back, rate
 // 0, normally 40 frames or the stick): LOOK = WW's, LOGIC = TP's - put at TP's
 // place and facing, held down while TP's flag is on, up when it goes.
-// Included in player_tu.cpp inside namespace ww.
+// Included in player_tu.cc inside namespace ww.
 
 // Before his execute (ww_body.inc)
 void ZmPressedPre(daPy_lk_c* b) {
@@ -77,7 +77,7 @@ void ZmPressedPre(daPy_lk_c* b) {
   b->speed.y = 0.0f;
   // (TP: setPlayerDamage starts the invincibility; WW's time)
   b->mDamageWaitTimer = b->m_HIO->mDam.m.field_0x0;
-  b->voiceStart(3);  // TP's DAMAGE_COMIC line (tp_voices.cpp)
+  b->voiceStart(3);  // TP's DAMAGE_COMIC line (tp_voices.cc)
   b->seStartOnlyReverb(JA_SE_LK_DAMAGE_LARGE);
   s_on = true;
   ::zm::Dev(

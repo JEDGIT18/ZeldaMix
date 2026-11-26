@@ -164,7 +164,7 @@ static dCcD_SrcCps l_fan_wind_cps_src = {
     // dCcD_SrcGObjInf
     {
         /* Flags             */ 0,
-        /* SrcObjAt  Type    */ 0, // [zeldamix] TP's winds instead (tp_dekuleaf.cpp)
+        /* SrcObjAt  Type    */ 0, // [zeldamix] TP's winds instead (tp_dekuleaf.cc)
         /* SrcObjAt  Atp     */ 0,
         /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | kZmTpAtVsOther,
         /* SrcObjTg  Type    */ 0,
@@ -194,7 +194,7 @@ static dCcD_SrcSph l_fan_wind_sph_src = {
     // dCcD_SrcGObjInf
     {
         /* Flags             */ 0,
-        /* SrcObjAt  Type    */ 0, // [zeldamix] TP's winds instead (tp_dekuleaf.cpp)
+        /* SrcObjAt  Type    */ 0, // [zeldamix] TP's winds instead (tp_dekuleaf.cc)
         /* SrcObjAt  Atp     */ 0,
         /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | kZmTpAtVsOther,
         /* SrcObjTg  Type    */ 0,

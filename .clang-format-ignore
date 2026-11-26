@@ -6,13 +6,14 @@
 
 # Generated: change the generator, never the output.
 mod/src/gen/**
-**/*.gen.hpp
+**/*.gen.h
+**/*.gen.inc
 
 # tww's player parts the build leaves out (kept for reference).
 mod/src/ww/compat/excluded/**
 
 # Copied from zeldaret/tww (CC0) as data tables: tww's layout.
 mod/src/ww/compat/ww_event_flags.inc
-mod/src/ww/compat/ww_jgeometry.hpp
+mod/src/ww/compat/ww_jgeometry.h
 mod/src/ww/compat/ww_particle_name.inc
 mod/src/ww/compat/ww_particle_name_tables.inc

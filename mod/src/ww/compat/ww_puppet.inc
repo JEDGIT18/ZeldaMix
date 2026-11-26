@@ -4,7 +4,7 @@
 // following TP Link's position and facing and playing his own wait / walk / run
 // by how fast TP Link moves; at TP's knob doors his own door opening (WW
 // dooropenalink / blink).
-// Included in player_tu.cpp inside namespace ww, after the files whose
+// Included in player_tu.cc inside namespace ww, after the files whose
 // zm_puppet_* parts procZmPuppet calls.
 
 cXyz g_zm_puppet_look;  // what he looks at in TP's event (ZmPuppetLook)
@@ -311,7 +311,7 @@ BOOL daPy_lk_c::procZmPuppet() {
   return TRUE;
 }
 
-// Each event frame after TP Link's execute (hooks.cpp): his position and facing
+// Each event frame after TP Link's execute (hooks.cc): his position and facing
 // are TP Link's, his walk speed TP Link's ground speed; his WW frame runs
 // (animation, face, hands) and nothing of his moves him
 void ZmPuppetFrame(daPy_lk_c* b, ::daAlink_c* tp, f32 tp_speed) {

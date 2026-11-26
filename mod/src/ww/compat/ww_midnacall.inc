@@ -20,7 +20,7 @@
 //    to her - ww_headturn.inc).
 // WW's own Z is an item button (X / Y / Z); TP has no Z item, so WW never sees
 // it pressed (dComIfGp_getButtonActionMode 0x0F): Z is TP's Midna call only.
-// Included by ww_headturn.inc (namespace ww, in player_tu.cpp).
+// Included by ww_headturn.inc (namespace ww, in player_tu.cc).
 
 // WW's orderTalk, after his A talk and TP's trade items (port rule "midna z
 // talk")

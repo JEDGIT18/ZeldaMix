@@ -11,7 +11,7 @@
 #
 # Needs a compile database: an analysis-only configure (compiles nothing),
 #   cmake -S mod -B build/tidy -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON ...
-# then: clang-tidy -p build/tidy --quiet <file.cpp>
+# then: clang-tidy -p build/tidy --quiet <file.cc>
 Checks: >
   -*,
   google-build-explicit-make-pair,
@@ -41,7 +41,7 @@ ExtraArgs:
 # Report only our own files: mod/src and tools/convert_cli, minus generated
 # files, the excluded tww player parts and the four files copied from tww.
 HeaderFilterRegex: '.*[\\/](mod[\\/]src|tools[\\/]convert_cli)[\\/].*'
-ExcludeHeaderFilterRegex: '.*([\\/]gen[\\/]|\.gen\.(hpp|h|inc)$|[\\/]compat[\\/]excluded[\\/]|[\\/]compat[\\/](ww_event_flags\.inc|ww_jgeometry\.hpp|ww_particle_name\.inc|ww_particle_name_tables\.inc)$).*'
+ExcludeHeaderFilterRegex: '.*([\\/]gen[\\/]|\.gen\.(h|inc)$|[\\/]compat[\\/]excluded[\\/]|[\\/]compat[\\/](ww_event_flags\.inc|ww_jgeometry\.h|ww_particle_name\.inc|ww_particle_name_tables\.inc)$).*'
 SystemHeaders: false
 WarningsAsErrors: ''
 CheckOptions:

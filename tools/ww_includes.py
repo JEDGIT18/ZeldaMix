@@ -3,7 +3,7 @@
 
 The rewrite lets the code compile inside namespace ww: player-internal headers
 point at the vendored copies; every engine header is turned into a comment,
-because mod/src/ww/compat/pre.hpp includes Dusklight's (TP's) versions at
+because mod/src/ww/compat/pre.h includes Dusklight's (TP's) versions at
 global scope before the namespace opens. Idempotent.
 
   ww_includes.py
@@ -101,7 +101,7 @@ def rename_guard(path: str) -> bool:
 
     WW's JParticle, d_particle, d_a_boomerang, d_a_arrow and d_a_hookshot
     headers share include guards with TP's versions (already included from
-    pre.hpp), so the vendored ones get a WW_ prefix.
+    pre.h), so the vendored ones get a WW_ prefix.
 
     Args:
       path: The header to change.

@@ -21,7 +21,7 @@
 //   (prm1 0 put away: WW's own put
 //     away REST / TAKE; prm1 1 draw), mode 48 -> PROC_LOOK_UP_TO_GET_ITEM: WW's
 //     ANM_LOOKUP (dProcLookUp)
-// Included in player_tu.cpp inside namespace ww.
+// Included in player_tu.cc inside namespace ww.
 
 namespace {
 int s_csb_proc = -1;  // the TP proc this branch played last

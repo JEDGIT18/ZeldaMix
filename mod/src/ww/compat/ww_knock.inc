@@ -18,7 +18,7 @@
 // (procGuardSlip_init, procCrouchDefenseSlip_init, both branches) keep their WW
 // poses; speed and slow-down are TP's (cLib_addCalc with scale 1 and both steps
 // = TP's cLib_chaseF step).
-// Included in player_tu.cpp inside namespace ww, after the player code.
+// Included in player_tu.cc inside namespace ww, after the player code.
 void ZmGuardSlipTp(daPy_lk_c* b) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
   dCcD_GObjInf* hit = b->mCyl.GetTgHitGObj();

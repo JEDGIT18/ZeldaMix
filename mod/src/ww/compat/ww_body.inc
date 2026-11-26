@@ -1,4 +1,4 @@
-// The Wind Waker body next to TP's player. Included at the end of player_tu.cpp
+// The Wind Waker body next to TP's player. Included at the end of player_tu.cc
 // (outside namespace ww, after tww's code), so it sees ww::daPy_lk_c.
 //
 // TP's daAlink_c stays the registered player: every TP actor, the camera and
@@ -254,7 +254,7 @@ inline bool WwBodyStart(daPy_lk_c* b) {
 }  // namespace ww
 
 // his sword moves as TP cut types (sheets/cut_types.json)
-#include "gen/sheet_cut_types.gen.hpp"
+#include "gen/sheet_cut_types.gen.h"
 
 namespace zm {
 
@@ -401,7 +401,7 @@ void GuardAnimRates() {
 
 }  // namespace
 
-// His bow aim on TP's camera (ww/tp_camera.cpp): Wind Waker's subject camera
+// His bow aim on TP's camera (ww/tp_camera.cc): Wind Waker's subject camera
 // with its bow style (tww d_camera.cpp subjectCamera, d_cam_type.cpp mode 10 =
 // style SX01, d_cam_style.cpp SX01: p0 20, p1 0, p5 -2, p10 40, p25 50): centre
 // = his attention point + (p1, p5, p0) = (0, -2, 20) in his aim's frame
@@ -410,7 +410,7 @@ void GuardAnimRates() {
 // 50; eased in from TP's view over 10 frames (subjectCamera's start: centre +=
 // (target - centre) / framesLeft).
 //
-// WwBowCamera ran this frame (ww/tp_camera.cpp: its near plane)
+// WwBowCamera ran this frame (ww/tp_camera.cc: its near plane)
 bool g_bow_camera_active = false;
 cXyz g_fp_eye, g_fp_dir(0.0f, 0.0f, 1.0f);  // its eye and view direction
 
@@ -1052,7 +1052,7 @@ fpc_ProcID g_lab_extra[4] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
 
 void WwLabEnemy(const fopAc_ac_c* link, fpc_ProcID owner);  // below
 
-// The lab's setup and traces ("Lab only" above); hooks.cpp calls it on the
+// The lab's setup and traces ("Lab only" above); hooks.cc calls it on the
 // frames Link is controllable, before his execute.
 void WwLabSetup(daAlink_c* alink) {
   // lab: TP's trade item on X, TP's shop drink (ww_cs_handoff.inc)
@@ -1234,7 +1234,7 @@ void WwLabSetup(daAlink_c* alink) {
     ::zm::Dev("lab: equipped TP Light Sword and Hylian Shield");
   }
   // TP's clothes as its collection menu changes them (d_menu_collect
-  // changeClothe): the save and TP Link's model (setClothesChange; hooks.cpp
+  // changeClothe): the save and TP Link's model (setClothesChange; hooks.cc
   // runs his loadModelDVD) - WW Link follows the save
   auto wear = [&](u8 item) {
     ::dMeter2Info_setCloth(item, false);
@@ -1318,7 +1318,7 @@ void WwLabSetup(daAlink_c* alink) {
   };
   // a WW item put on X / Y with ZM_DEV_WWITEMS_X / _Y keeps that button,
   // whichever of the two ran first (the WW one runs at meter frame 60
-  // (tp_ring.cpp LabItemsXy), this once Link is controllable, after the
+  // (tp_ring.cc LabItemsXy), this once Link is controllable, after the
   // stage's opening event)
   auto ww_on_button = [&]() {
     return dev_item_button < 2 &&
@@ -2112,7 +2112,7 @@ bool WwBodyExecute(daAlink_c* alink) {
     }
     // dev: ZM_DEV_POS2=x,y,z,yawDeg@when[;x,y,z,yawDeg@when...] - more moves,
     // whatever he holds (a carried load follows his hands): long carry walks
-    // (Uli's cradle) without the walk; TP Link: tp_lift.cpp. when = a frame of
+    // (Uli's cradle) without the walk; TP Link: tp_lift.cc. when = a frame of
     // his body, "carry" (he has carried something for 2 s) or "+N" (N of his
     // frames after the move before)
     static int s_carry_frames = 0;
@@ -2254,7 +2254,7 @@ bool WwBodyExecute(daAlink_c* alink) {
   const auto t_exec = std::chrono::steady_clock::now();  // dev: slow frames
   // caught by TP's force grab (hookshot catch): over his head
   ww::ZmGrabExecute(g_body);
-  DevStallBegin();  // dev: ZM_DEV_STALLDUMP dumps long stalls (devstall.cpp)
+  DevStallBegin();  // dev: ZM_DEV_STALLDUMP dumps long stalls (devstall.cc)
   ww::ZmBoardPre(g_body);   // back from TP's ice leaf (ww_board.inc)
   ww::ZmTpRollPre(g_body);  // a TP actor made his roll crash (ww_tproll.inc)
   // TP's event over: no longer its stand-in (ww_sw_monkey.inc)
@@ -2773,7 +2773,7 @@ bool WwBodyExecute(daAlink_c* alink) {
   // (daAlink_c::getCameraAngleX/Y)
   alink->field_0x310a = g_body->mBodyAngle.x;
   alink->field_0x310c = g_body->shape_angle.y;
-  // (his telescope view: TP's Hawkeye pitch, tp_telescope.cpp)
+  // (his telescope view: TP's Hawkeye pitch, tp_telescope.cc)
   TelescopeCamX(&alink->field_0x310a);
   // (critic r2) whatever ended his telescope view (B / A / X, a hit, an
   // event...): he holds nothing after it (no "Put away")
@@ -2803,7 +2803,7 @@ bool WwBodyExecute(daAlink_c* alink) {
   return true;
 }
 
-// TP's event ran Link this frame (hooks.cpp): WW Link is drawn in TP Link's
+// TP's event ran Link this frame (hooks.cc): WW Link is drawn in TP Link's
 // place, following him with his own animations (ww_puppet.inc). False: no body
 // yet.
 bool WwBodyPuppet(daAlink_c* alink) {
@@ -2873,7 +2873,7 @@ void WwBodyFollow(daAlink_c* alink) {
   CopyPose(g_body, alink);
 }
 
-// TP's daAlink_c::setForceGrab while he is active (ww/tp_grab.cpp): he catches
+// TP's daAlink_c::setForceGrab while he is active (ww/tp_grab.cc): he catches
 // it (ww_grab.inc)
 bool WwForceGrab(fopAc_ac_c* actor, int ignore_event, int from_hookshot) {
   return g_body != nullptr &&
@@ -2881,7 +2881,7 @@ bool WwForceGrab(fopAc_ac_c* actor, int ignore_event, int from_hookshot) {
 }
 
 // His boomerang's hit spark (its capsule's WW hit mark: dCcG_AtHitMark_Unk1 ->
-// ID_AK_JN_OK) for a hit the gale's wind delivered (ww/tp_boomerang.cpp: the
+// ID_AK_JN_OK) for a hit the gale's wind delivered (ww/tp_boomerang.cc: the
 // capsule's own hit comes during the enemy's immunity after the wind's, so it
 // shows none): at the enemy's eye, facing away from the boomerang
 void WwBoomerangHitMark(fopAc_ac_c* enemy, const cXyz& from) {
@@ -2899,7 +2899,7 @@ void WwBoomerangHitMark(fopAc_ac_c* enemy, const cXyz& from) {
   ww::dComIfGp_particle_set(ww::dPa_name::ID_AK_JN_OK, &pos, &angle);
 }
 
-// His state for Wind Waker's lock-on camera (ww_lockon_camera.cpp): not while
+// His state for Wind Waker's lock-on camera (ww_lockon_camera.cc): not while
 // he aims an item (WW's subject cameras: boomerang/hookshot aim, first-person
 // bow) or an event runs
 struct WwLockonPlayer {
@@ -2908,7 +2908,7 @@ struct WwLockonPlayer {
   bool on_ground = true;
   bool wall_hide = false;
   bool charging = false;
-  bool parry = false;  // (same layout as ww_lockon_camera.cpp's)
+  bool parry = false;  // (same layout as ww_lockon_camera.cc's)
   cXyz head, feet;
 };
 bool WwReadLockonPlayer(WwLockonPlayer* out) {
@@ -2955,7 +2955,7 @@ bool WwReadLockonPlayer(WwLockonPlayer* out) {
   return true;
 }
 
-// His bombs' WW look on TP's bomb actor (ww/tp_bomb.cpp hooks -> ww_bomb.inc)
+// His bombs' WW look on TP's bomb actor (ww/tp_bomb.cc hooks -> ww_bomb.inc)
 bool WwBombIsHis(fopAc_ac_c* bomb) { return ww::ZmBombIsHis(bomb); }
 bool WwBombIsHisPtr(const void* p) { return ww::ZmBombIsHisPtr(p); }
 void WwBombDraw(fopAc_ac_c* bomb, MtxP tp_base_mtx, int frames_left) {
@@ -3059,18 +3059,18 @@ void WwDrawArrowAura(J3DModel* model, int type) {
 bool WwBodyHidden() {
   return g_body && (g_body->checkPlayerNoDraw() || TelescopeHidesLink());
 }
-// his Skull Hammer smash is winding up (lab: ww/tp_hammer.cpp)
+// his Skull Hammer smash is winding up (lab: ww/tp_hammer.cc)
 bool WwBodyHammerReady() {
   return g_body &&
          g_body->mCurProc == ww::daPy_lk_c::daPyProc_HAMMER_FRONT_SWING_READY_e;
 }
 
-// TP's item joints while he holds TP's rod (ww/tp_fishing.cpp)
+// TP's item joints while he holds TP's rod (ww/tp_fishing.cc)
 bool WwRodItemMtx(bool right, Mtx out) {
   return g_body && ww::ZmRodItemMtx(g_body, right, out);
 }
 // TP's hawk on his left hand while he stands in for TP's hawk procs
-// (ww/tp_fishing.cpp, ww_whistle.inc)
+// (ww/tp_fishing.cc, ww_whistle.inc)
 bool WwHawkHandMtx(Mtx out) {
   return g_body && ww::ZmWhistleHawkMtx(g_body, out);
 }
@@ -3078,7 +3078,7 @@ bool WwHawkHandMtx(Mtx out) {
 cXyz WwHookMouth(ww::daPy_lk_c* b, int hand_jnt);  // below
 
 // His own events (bottle use, ww_bottle.inc): his to run, not handed to TP Link
-// (hooks.cpp)
+// (hooks.cc)
 //
 // (his bottles, a throw getting up, his hookshot fly into the Sky Cannon:
 // ww_cannon.inc; his Clawshot hang: ww_hookactor.inc; his shock: ww_elec.inc)
@@ -3406,7 +3406,7 @@ J3DModel* WwHook2Model(ww::daPy_lk_c* b) {
   return g_hook2;
 }
 
-// The Hero's Charm's mask (ww/tp_charm.cpp): WW draws 'yamu' (placed on his
+// The Hero's Charm's mask (ww/tp_charm.cc): WW draws 'yamu' (placed on his
 // head joint in his execute) after his face and hair and before the
 // depth-tested pass of his eyes and brows (tww draw(): checkMaskDraw). Its eye
 // rings are open (no lens in the HD mesh), so his eyes show through them as in
@@ -3440,7 +3440,7 @@ void ZmCharmFace(ww::daPy_lk_c* b, bool masked) {
              d->getJointNodePointer(static_cast<u16>(jnt))->getMesh();
          m != nullptr && s_n < 16; m = m->getNext()) {
       J3DShape* sh = m->getShape();
-      // (hidden: by hd_link.cpp, or by us)
+      // (hidden: by hd_link.cc, or by us)
       if (sh == nullptr || sh->checkFlag(J3DShpFlag_Visible)) {
         continue;
       }
@@ -3481,7 +3481,7 @@ int WwBodyDrawList(J3DModel** out, bool* update, bool* effect, int max) {
       !b->checkCaughtShapeHide()) {
     add(b->mpKatsuraModel);
   }
-  // the Hero's Charm worn (ww/tp_charm.cpp)
+  // the Hero's Charm worn (ww/tp_charm.cc)
   const bool masked = HerosCharmMaskShown() && b->mpYamuModel != nullptr;
   ZmCharmFace(b, masked);
   // (WW: his eyes and brows show through its open eye rings)

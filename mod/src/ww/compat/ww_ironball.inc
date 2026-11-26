@@ -2,7 +2,7 @@
 // TP's ball and chain (TP Link's own code, d_a_alink_ironball.inc - no actor)
 // and rules, TP's models toon-lit, WW poses picked against TP Link's (hold
 // grabwaitb, swing ropethrowwait, throw ropethrow, pull back walkpull).
-// Included in player_tu.cpp after the player code, inside namespace ww.
+// Included in player_tu.cc after the player code, inside namespace ww.
 //
 // TP Link's ball state lives on daAlink (setIronBallModel: mHeldItemModel = the
 // ball, mpHookChain the chain, mIronBallChainPos/Angle, mItemVar0.field_0x3018

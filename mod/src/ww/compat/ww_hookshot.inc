@@ -1,5 +1,5 @@
 // His hookshot's chain (tww d_a_hookshot.cpp daHookshot_shape::draw), inside
-// namespace ww, included in player_tu.cpp before the hookshot's code. tww draws
+// namespace ww, included in player_tu.cc before the hookshot's code. tww draws
 // each chain link from geometry, a texture and a material display list
 // extracted from the GameCube game binary (not in the source; can't be shipped;
 // Wind Waker HD's cking.rpx doesn't keep them in that layout either). The
@@ -59,7 +59,7 @@ void ZmHookshotChainMaterial(GXTexObj* tex) {
   GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
   GXSetZCompLoc(GX_FALSE);
   GXSetCullMode(GX_CULL_NONE);
-  // shaded as his body is (hd_link.cpp DrawModel): its dark side the room's
+  // shaded as his body is (hd_link.cc DrawModel): its dark side the room's
   // ambient colour (TP's light setup for Link: tevStr AmbCol), its lit side his
   // white toon light
   GXColorS10 shade = ZmActorC0();

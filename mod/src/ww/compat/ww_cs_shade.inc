@@ -26,7 +26,7 @@
 //     finished to his facing, then WAITB
 //   flourish: 30 prm0 1 PROC_SWORD_UNEQUIP_SP -> POWUP (WW's Master Sword
 //   raise); prm0 0 -> WW's sheath + WAITS
-// Included in player_tu.cpp inside namespace ww.
+// Included in player_tu.cc inside namespace ww.
 namespace {
 int s_sh_key = -1;  // TP proc * 16 + its demo prm0 the phase was started for
 // after this phase's animation: this one (WAITB), or -1 hold / -2 the Hurricane
@@ -79,7 +79,7 @@ void ZmShadePlay(daPy_lk_c* b, int& puppet_anm, int anm, f32 rate = 1.0f,
   puppet_anm = anm;
 }
 
-// The Shade's gift (ww/tp_shade_lessons.cpp: his "My Nth gift is... X!" line):
+// The Shade's gift (ww/tp_shade_lessons.cc: his "My Nth gift is... X!" line):
 // WW's item-get holdup (itemget, played once and held) with the item in his
 // raised left hand - the Deku Leaf and the Skull Hammer are WW's own left-hand
 // items; for an arrow gift his bow, moved to the left hand after his frame
@@ -98,7 +98,7 @@ bool ZmShadeGiftOn() {
 // The gift's view (user, 2026-11-24: WW's item get): a still camera in front of
 // him until the title card is over - TP's own event camera circles the two, so
 // he was seen from the side and from behind. TP's camera goes on underneath
-// (tp_camera.cpp gives it its own view back before its next frame).
+// (tp_camera.cc gives it its own view back before its next frame).
 bool ZmShadeGiftCamera(cXyz* eye, cXyz* center, f32* fovy) {
   if (!ZmShadeGiftOn()) {
     return false;

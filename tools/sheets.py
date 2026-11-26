@@ -13,7 +13,7 @@ sheets.py preflight   overlay every sheet: unfilled cells and references
                       Exit code 1 when anything blocks.
 sheets.py status      count rows per status (planned / built / verified) for
                       each sheet
-sheets.py gen         write mod/src/gen/sheets.gen.hpp: one constexpr struct
+sheets.py gen         write mod/src/gen/sheets.gen.h: one constexpr struct
                       per row
 """
 
@@ -235,8 +235,10 @@ def code_refs(
                     )
                 )
 
+    # ".gen.inc": the generated fragments were read as headers before they
+    # took the fragment name; the scan stays the same set of files.
     mod_src = (
-        read_tree(MOD_SRC, (".cpp", ".hpp", ".h"))
+        read_tree(MOD_SRC, (".cc", ".h", ".gen.inc"))
         if os.path.isdir(MOD_SRC)
         else ""
     )
@@ -285,7 +287,7 @@ def gen(sheets: dict[str, dict[str, Any]]) -> None:
     """Writes the generated headers for all sheets.
 
     Sheets without engine enumerators (no "_enum" column) go to
-    sheets.gen.hpp; each other sheet gets its own sheet_<name>.gen.hpp.
+    sheets.gen.h; each other sheet gets its own sheet_<name>.gen.h.
 
     Args:
       sheets: The sheets as load() returns them.
@@ -296,11 +298,11 @@ def gen(sheets: dict[str, dict[str, Any]]) -> None:
         if not any(c.endswith("_enum") for c in s["columns"])
     }
     engine = {n: s for n, s in sheets.items() if n not in plain}
-    gen_file(plain, "sheets.gen.hpp", [])
+    gen_file(plain, "sheets.gen.h", [])
     for name, sheet in engine.items():
         # sheets naming engine enumerators: include only where the engine
         # headers are included
-        gen_file({name: sheet}, "sheet_%s.gen.hpp" % name, [])
+        gen_file({name: sheet}, "sheet_%s.gen.h" % name, [])
 
 
 def guard_name(filename: str) -> str:

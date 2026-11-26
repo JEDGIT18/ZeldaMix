@@ -1,8 +1,8 @@
 // Wind Waker's animation sounds (included by ww_only.inc inside namespace ww):
 // tww's JAIAnimeSound (JAIAnimation.cpp) and JAIZelAnime (JAIZelAnime.cpp), on
-// ZeldaMix's native WW sound layer (ww/sound.cpp) instead of JAudio v1's
+// ZeldaMix's native WW sound layer (ww/sound.cc) instead of JAudio v1's
 // JAISound. The sound table is each animation's .bas data (big-endian, appended
-// to its .bck by ww/resources.cpp as WW's own files carry it).
+// to its .bck by ww/resources.cc as WW's own files carry it).
 
 // Plays the sounds an animation's .bas data lists at their frames, the way
 // tww's JAIZelAnime does: the player calls initActorAnimSound when an

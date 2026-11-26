@@ -7,7 +7,7 @@
 // tilted by the swing; A = demo 24, TP's auto jump off). The other Obj_sw types
 // are the ropes the monkeys cross (rooms 0 / 2; the bridge is Obj_brg) -
 // nothing of the player's.
-// Included in player_tu.cpp inside namespace ww.
+// Included in player_tu.cc inside namespace ww.
 #include "d/actor/d_a_obj_sw.h"
 
 // ZM_DEV_MONKEYCHAIN=1 (Forest Temple D_MN05 room 12): the chain already built,

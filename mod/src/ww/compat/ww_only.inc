@@ -3,11 +3,11 @@
 // entry says what it maps to in TP, or that the thing doesn't exist in Twilight
 // Princess (the Great Sea, the ship, the Wind Waker baton...), in which case it
 // reports "absent" and the player code takes its ordinary path.
-// Included first in player_tu.cpp and particle_tu.cpp; it closes and reopens
+// Included first in player_tu.cc and particle_tu.cc; it closes and reopens
 // namespace ww for a declaration in namespace zm.
 
 #include "ww/compat/ww_particle_name.inc"
-#include "ww/compat/ww_enums.gen.hpp"
+#include "ww/compat/ww_enums.gen.inc"
 
 #define ARRAY_SSIZE(o) (static_cast<int>(sizeof(o) / sizeof(o[0])))
 #define MSG_NO_FOR_ITEM(item_no) ((item_no) + 101)
@@ -50,7 +50,7 @@ inline bool mDoCPd_R_LOCK_BUTTON(u32 p) { return mDoCPd_c::getHoldLockR(p); }
 inline bool mDoCPd_R_LOCK_TRIGGER(u32 p) { return mDoCPd_c::getTrigLockR(p); }
 
 // ---- Wind-Waker-only actors: absent in TP (generated stand-ins) ----
-#include "ww/compat/ww_absent.gen.hpp"
+#include "ww/compat/ww_absent.gen.inc"
 
 inline daShip_c* dComIfGp_getShipActor() { return nullptr; }  // no ship in TP
 // Medli/Makar partner: none
@@ -78,7 +78,7 @@ inline BOOL isEmono(u8) { return FALSE; }  // spoils bag contents: none in TP
 inline BOOL isDaizaItem(u8) { return FALSE; }  // pedestal items: none in TP
 
 // ---- particles: Wind Waker's own JParticle (JPA1) and particle control
-// (d_particle.h), vendored; built in particle_tu.cpp. WW Link's effects are
+// (d_particle.h), vendored; built in particle_tu.cc. WW Link's effects are
 // WW's own particles from the HD dump (common.jpc). ----
 #include "ww/compat/ww_jpa.inc"
 #include "ww/tww/include/d_particle.h"
