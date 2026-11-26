@@ -235,8 +235,12 @@ def code_refs(
                     )
                 )
 
+    # ".gen.inc": the generated fragments were read as headers before they
+    # took the fragment name; the scan stays the same set of files.
     mod_src = (
-        read_tree(MOD_SRC, (".cc", ".h")) if os.path.isdir(MOD_SRC) else ""
+        read_tree(MOD_SRC, (".cc", ".h", ".gen.inc"))
+        if os.path.isdir(MOD_SRC)
+        else ""
     )
     for row in sheets.get("assets", {}).get("rows", []):
         parser = row.get("parser", "")
