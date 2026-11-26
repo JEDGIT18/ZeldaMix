@@ -89,7 +89,8 @@ fopAc_ac_c* ZmActorNew(HostedActor& slot, s16 name, u32 param, cXyz* pos,
   // process (his hookshot: TP's Clawshot is part of TP Link), an ID TP's
   // process IDs never reach
   proc->id = shell ? fopAcM_GetID(shell)
-                   : fpc_ProcID(0x7E000000 + int(&slot - g_hosted));
+                   : static_cast<fpc_ProcID>(
+                         0x7E000000 + static_cast<int>(&slot - g_hosted));
   proc->name = proc->profname = name;
   fopAcM_SetParam(a, param);
   fopAc_ac_c* player = daPy_getPlayerLinkActorClass();
@@ -140,39 +141,39 @@ bool ZmDeadShell(fopAc_ac_c* shell) {
 // deleted now as well.
 void ZmActorFree(HostedActor& h, bool tp_alive) {
   if (h.name == fpcNm_BOOMERANG_e) {
-    daBoomerang_c* b = (daBoomerang_c*)h.actor;
+    daBoomerang_c* b = static_cast<daBoomerang_c*>(h.actor);
     daBoomerang_Delete(b);
     if (b->heap) {
       mDoExt_destroySolidHeap(b->heap);
     }
     b->~daBoomerang_c();
   } else if (h.name == fpcNm_ARROW_e) {
-    daArrow_c* a = (daArrow_c*)h.actor;
+    daArrow_c* a = static_cast<daArrow_c*>(h.actor);
     daArrowDelete(a);
     if (a->heap) {
       mDoExt_destroySolidHeap(a->heap);
     }
     a->~daArrow_c();
   } else if (h.name == fpcNm_HOOKSHOT_e) {
-    daHookshot_c* a = (daHookshot_c*)h.actor;
+    daHookshot_c* a = static_cast<daHookshot_c*>(h.actor);
     daHookshot_Delete(a);
     a->~daHookshot_c();
   } else if (h.name == fpcNm_ARROW_ICEEFF_e) {
-    daArrow_Iceeff_c* a = (daArrow_Iceeff_c*)h.actor;
+    daArrow_Iceeff_c* a = static_cast<daArrow_Iceeff_c*>(h.actor);
     daArrow_Iceeff_Delete(a);
     if (a->heap) {
       mDoExt_destroySolidHeap(a->heap);
     }
     a->~daArrow_Iceeff_c();
   } else if (h.name == fpcNm_ARROW_LIGHTEFF_e) {
-    daArrow_Lighteff_c* a = (daArrow_Lighteff_c*)h.actor;
+    daArrow_Lighteff_c* a = static_cast<daArrow_Lighteff_c*>(h.actor);
     daArrow_Lighteff_Delete(a);
     if (a->heap) {
       mDoExt_destroySolidHeap(a->heap);
     }
     a->~daArrow_Lighteff_c();
   } else if (h.name == fpcNm_HIMO2_e) {
-    himo2_class* a = (himo2_class*)h.mem;
+    himo2_class* a = reinterpret_cast<himo2_class*>(h.mem);
     daHimo2_Delete(a);
     if (a->actor.heap) {
       mDoExt_destroySolidHeap(a->actor.heap);
@@ -190,7 +191,7 @@ void ZmActorFree(HostedActor& h, bool tp_alive) {
       }
     }
   }
-  ::zm::Dev("WW actor {} deleted", int(h.name));
+  ::zm::Dev("WW actor {} deleted", static_cast<int>(h.name));
   h = {};
 }
 
@@ -205,7 +206,7 @@ void ZmShellFollow(HostedActor& h) {
   s->speed = a->speed;
   s->speedF = a->speedF;
   if (h.name == fpcNm_BOOMERANG_e) {
-    daBoomerang_c* b = (daBoomerang_c*)a;
+    daBoomerang_c* b = static_cast<daBoomerang_c*>(a);
     if (::zm::TpBoomerangSync(s, fopAcM_GetParam(b), b->mIsReturning)) {
       ::zm::Dev("boomerang: TP asked it to go");
       h.deleting = true;
@@ -217,16 +218,16 @@ void ZmShellFollow(HostedActor& h) {
     s->attention_info.position = s->eyePos = a->current.pos;
     // and which actor it is stuck in (daArrow_c::getHitAcID): TP's targets find
     // the arrows stuck in them that way (d_a_obj_boumato.cpp deleteStuckArrow)
-    daArrow_c* wa = (daArrow_c*)a;
+    daArrow_c* wa = static_cast<daArrow_c*>(a);
     static_cast<::daArrow_c*>(s)->mHitAcID =
         wa->mCurrProcFunc == &daArrow_c::procStop_Actor
-            ? u32(wa->mHitActorProcID)
-            : u32(-1);
+            ? static_cast<u32>(wa->mHitActorProcID)
+            : static_cast<u32>(-1);
   }
 }
 
 void ZmArrowTrace(HostedActor& h) {  // dev: shots and where they end
-  daArrow_c* a = (daArrow_c*)h.actor;
+  daArrow_c* a = static_cast<daArrow_c*>(h.actor);
   const u32 mode = fopAcM_GetParam(a);
   if (mode == h.traced) {
     return;
@@ -241,8 +242,8 @@ void ZmArrowTrace(HostedActor& h) {  // dev: shots and where they end
                           ? ::fopAcM_SearchByID(a->mHitActorProcID)
                           : nullptr;
     ::zm::Dev("arrow stuck in {} at ({:.0f},{:.0f},{:.0f}) ground attribute {}",
-              hit ? int(fopAcM_GetName(hit)) : -1, a->current.pos.x,
-              a->current.pos.y, a->current.pos.z,
+              hit ? static_cast<int>(fopAcM_GetName(hit)) : -1,
+              a->current.pos.x, a->current.pos.y, a->current.pos.z,
               hit ? -1 : dComIfG_Bgsp()->GetAttributeCode(a->mLinChk));
   } else if (mode == 3) {
     ::zm::Dev("arrow bounced off ground attribute {}",
@@ -264,10 +265,10 @@ void ZmBoomerangTrace(daBoomerang_c* b) {  // dev: the throw
     ::zm::Dev(
         "boomerang thrown: from ({:.0f},{:.0f},{:.0f}) target ({:.0f},{:.0f},{:.0f}) locks {} | link yaw {:#x} body x {} y {} | hit sound type {} (TP sound {:#x})",
         b->current.pos.x, b->current.pos.y, b->current.pos.z, b->mTargetPos.x,
-        b->mTargetPos.y, b->mTargetPos.z, int(b->mLockCnt),
-        u16(p->shape_angle.y), int(p->mBodyAngle.x), int(p->mBodyAngle.y),
-        int(b->mCps.GetAtSe()),
-        u32(::dCcD_GObjInf::getHitSeID(b->mCps.GetAtSe(), 0)));
+        b->mTargetPos.y, b->mTargetPos.z, static_cast<int>(b->mLockCnt),
+        static_cast<u16>(p->shape_angle.y), static_cast<int>(p->mBodyAngle.x),
+        static_cast<int>(p->mBodyAngle.y), static_cast<int>(b->mCps.GetAtSe()),
+        static_cast<u32>(::dCcD_GObjInf::getHitSeID(b->mCps.GetAtSe(), 0)));
   }
 }
 }  // namespace
@@ -291,7 +292,7 @@ void ZmBombArrowExplode(HostedActor& h, const cXyz& pos) {
 // burns (lowered: no bomb used); once shot, one bomb is used, and it explodes
 // when the arrow stops or goes, or when TP's flight time runs out.
 void ZmBombArrowStep(HostedActor& h) {
-  daArrow_c* a = (daArrow_c*)h.actor;
+  daArrow_c* a = static_cast<daArrow_c*>(h.actor);
   const bool flying = a->mCurrProcFunc == &daArrow_c::procMove;
   if (flying && !h.bomb_flying) {  // off the bow: TP uses the bomb now
     h.bomb_flying = true;
@@ -323,7 +324,7 @@ void ZmBombArrowStep(HostedActor& h) {
 // way smaller), its fuse effects to match (dev: ZM_DEV_BOMBARROW=tip,scale to
 // tune by eye; the arrow model runs from its nock at the origin along +z)
 void ZmBombArrowDraw(HostedActor& h) {
-  daArrow_c* a = (daArrow_c*)h.actor;
+  daArrow_c* a = static_cast<daArrow_c*>(h.actor);
   if (a->mpModel == nullptr) {
     return;
   }
@@ -359,9 +360,10 @@ fopAc_ac_c* ZmActorCreate(s16 name, u32 param, cXyz* pos) {
       if (!a) {
         return nullptr;
       }
-      ((daHookshot_c*)a)->mStts.Init(10, 0xFF, daAlink_getAlinkActorClass());
-      ::zm::Dev("WW actor {} created (no TP process, id {:#x})", int(name),
-                u32(fopAcM_GetID(a)));
+      (static_cast<daHookshot_c*>(a))
+          ->mStts.Init(10, 0xFF, daAlink_getAlinkActorClass());
+      ::zm::Dev("WW actor {} created (no TP process, id {:#x})",
+                static_cast<int>(name), static_cast<u32>(fopAcM_GetID(a)));
       return a;
     }
     return nullptr;
@@ -383,8 +385,9 @@ fopAc_ac_c* ZmActorCreate(s16 name, u32 param, cXyz* pos) {
       himo2_class* r = new (mem) himo2_class();
       fopAc_ac_c* a = &r->actor;
       fopAcM_OnCondition(a, fopAcCnd_INIT_e);
-      base_process_class* proc = (base_process_class*)a;
-      proc->id = fpc_ProcID(0x7E000000 + int(&h - g_hosted));
+      base_process_class* proc = static_cast<base_process_class*>(a);
+      proc->id =
+          static_cast<fpc_ProcID>(0x7E000000 + static_cast<int>(&h - g_hosted));
       proc->name = proc->profname = name;
       fopAcM_SetParam(a, param);
       fopAc_ac_c* player = daPy_getPlayerLinkActorClass();
@@ -404,7 +407,7 @@ fopAc_ac_c* ZmActorCreate(s16 name, u32 param, cXyz* pos) {
       r->m2050.SetAtAtp(0);
       r->m2050.SetAtSe(::dCcD_SE_HOOKSHOT_STICK);
       ::zm::Dev("WW actor {} created (Grappling Hook, no TP process, id {:#x})",
-                int(name), u32(fopAcM_GetID(a)));
+                static_cast<int>(name), static_cast<u32>(fopAcM_GetID(a)));
       return a;
     }
     return nullptr;
@@ -441,9 +444,9 @@ fopAc_ac_c* ZmActorCreate(s16 name, u32 param, cXyz* pos) {
     // as the Gale Boomerang's / an arrow's (cc_at_check), not as TP Link's
     // sword (hit stop)
     if (boom) {
-      ((daBoomerang_c*)a)->mStts.Init(0x3C, 0xFF, shell);
+      (static_cast<daBoomerang_c*>(a))->mStts.Init(0x3C, 0xFF, shell);
     } else {
-      daArrow_c* arrow = (daArrow_c*)a;
+      daArrow_c* arrow = static_cast<daArrow_c*>(a);
       arrow->mStts.Init(10, 0xFF, shell);
       // TP's arrow hit sound and hit mark (TP d_a_arrow.cpp l_atCpsSrc): WW's
       // are WW numbers
@@ -463,8 +466,8 @@ fopAc_ac_c* ZmActorCreate(s16 name, u32 param, cXyz* pos) {
       }
     }
     ZmShellFollow(h);
-    ::zm::Dev("WW actor {} created in TP process {:#x}", int(name),
-              u32(fopAcM_GetID(a)));
+    ::zm::Dev("WW actor {} created in TP process {:#x}", static_cast<int>(name),
+              static_cast<u32>(fopAcM_GetID(a)));
     return a;
   }
   return nullptr;
@@ -514,10 +517,11 @@ f32 ZmShellDamageScale(fopAc_ac_c* shell) {
     return -1.0f;
   }
   if (h->name == fpcNm_BOOMERANG_e) {
-    return f32(::ww::zm::sheets::kItems_boomerang.hit_damage_scale);
+    return static_cast<f32>(
+        ::ww::zm::sheets::kItems_boomerang.hit_damage_scale);
   }
   if (h->name == fpcNm_ARROW_e) {
-    return f32(::ww::zm::sheets::kItems_bow.hit_damage_scale);
+    return static_cast<f32>(::ww::zm::sheets::kItems_bow.hit_damage_scale);
   }
   return 1.0f;
 }
@@ -577,7 +581,7 @@ void ZmBoomerangWindTouch(fopAc_ac_c* shell, fopAc_ac_c* touched) {
   if (!h || h->name != fpcNm_BOOMERANG_e || !touched) {
     return;
   }
-  daBoomerang_c* b = (daBoomerang_c*)h->actor;
+  daBoomerang_c* b = static_cast<daBoomerang_c*>(h->actor);
   // the lock it is heading for (WW setAimPos: the first live one from
   // mCurLockIdx)
   int current = -1;
@@ -588,7 +592,8 @@ void ZmBoomerangWindTouch(fopAc_ac_c* shell, fopAc_ac_c* touched) {
     }
   }
   for (int i = 0; i < BOOMERANG_LOCK_MAX; ++i) {
-    if ((void*)b->mLockActors[i] == (void*)touched) {
+    if (reinterpret_cast<void*>(b->mLockActors[i]) ==
+        reinterpret_cast<void*>(touched)) {
       // its wind hit does his boomerang's damage
       s_boom_wind_locked[i] = fopAcM_GetID(touched);
       b->mLockActors[i] = nullptr;
@@ -602,8 +607,8 @@ void ZmBoomerangWindTouch(fopAc_ac_c* shell, fopAc_ac_c* touched) {
         s_boom_hold_stay = true;
         ::zm::Dev(
             "boomerang: gale caught its target (proc name {}), on through ({:.0f}, {:.0f}, {:.0f})",
-            int(fopAcM_GetName(touched)), s_boom_hold_pos.x, s_boom_hold_pos.y,
-            s_boom_hold_pos.z);
+            static_cast<int>(fopAcM_GetName(touched)), s_boom_hold_pos.x,
+            s_boom_hold_pos.y, s_boom_hold_pos.z);
       }
     }
   }
@@ -722,7 +727,7 @@ bool ZmBoomerangWindDamage(fopAc_ac_c* shell, fopAc_ac_c* enemy, u8* atp) {
   for (fpc_ProcID& id : s_boom_wind_locked) {
     if (id == fopAcM_GetID(enemy)) {
       id = fpcM_ERROR_PROCESS_ID_e;
-      *atp = ((daBoomerang_c*)h->actor)->mCps.GetAtAtp();
+      *atp = (static_cast<daBoomerang_c*>(h->actor))->mCps.GetAtAtp();
       return true;
     }
   }
@@ -788,7 +793,7 @@ bool ZmShellExecute(fopAc_ac_c* shell) {
     return true;
   }
   if (h->name == fpcNm_BOOMERANG_e) {
-    daBoomerang_c* b = (daBoomerang_c*)h->actor;
+    daBoomerang_c* b = static_cast<daBoomerang_c*>(h->actor);
     // TP: field_0x957 counts down per frame
     if (s_boom_hold_frames > 0) {
       --s_boom_hold_frames;
@@ -832,14 +837,15 @@ bool ZmShellExecute(fopAc_ac_c* shell) {
         ::zm::Dev("boomerang {} hit: proc name {} | locks {}",
                   fopAcM_GetParam(b) == daBoomerang_c::Mode_Wait ? "lock line"
                                                                  : "flight",
-                  hit ? int(fopAcM_GetName(hit)) : -1, int(b->mLockCnt));
+                  hit ? static_cast<int>(fopAcM_GetName(hit)) : -1,
+                  static_cast<int>(b->mLockCnt));
       }
       s_last = hit;
     }
     daBoomerang_Execute(b);
     ZmBoomerangTrace(b);
   } else if (h->name == fpcNm_ARROW_e) {
-    daArrow_c* a = (daArrow_c*)h->actor;
+    daArrow_c* a = static_cast<daArrow_c*>(h->actor);
     // as fopAc_Execute does (his capsule runs old -> current)
     a->old = a->current;
     daArrowExecute(a);
@@ -874,13 +880,13 @@ bool ZmShellDraw(fopAc_ac_c* shell) {
     return true;
   }
   if (h->name == fpcNm_BOOMERANG_e) {
-    daBoomerang_Draw((daBoomerang_c*)h->actor);
+    daBoomerang_Draw(static_cast<daBoomerang_c*>(h->actor));
     ::zm::TpBoomerangGaleDraw(shell);  // TP's whirlwind around it
   } else if (h->name == fpcNm_ARROW_e) {
     // nocked on Epona: in his hand as drawn now (TP's arrow ran before his
     // pose)
     if (h->horse && !h->horse_flying) {
-      daArrow_c* wa = (daArrow_c*)h->actor;
+      daArrow_c* wa = static_cast<daArrow_c*>(h->actor);
       wa->setKeepMatrix();
       cMtx_copy(wa->mpModel->getBaseTRMtx(), wa->field_0x6b4);
     }
@@ -909,16 +915,16 @@ void ZmActorsExecute() {
     }
     if (h.name == fpcNm_HOOKSHOT_e) {
       h.actor->old = h.actor->current;  // as fopAc_Execute
-      daHookshot_Execute((daHookshot_c*)h.actor);
+      daHookshot_Execute(static_cast<daHookshot_c*>(h.actor));
     } else if (h.name == fpcNm_ARROW_ICEEFF_e) {
       daArrow_Iceeff_Execute(h.actor);
     } else if (h.name == fpcNm_ARROW_LIGHTEFF_e) {
       daArrow_Lighteff_Execute(h.actor);
     } else if (h.name == fpcNm_HIMO2_e) {
       h.actor->old = h.actor->current;  // as fopAc_Execute
-      ZmHimo2PreExecute((himo2_class*)h.mem);
-      daHimo2_Execute((himo2_class*)h.mem);
-      ZmHimo2Trace((himo2_class*)h.mem);  // (dev)
+      ZmHimo2PreExecute(reinterpret_cast<himo2_class*>(h.mem));
+      daHimo2_Execute(reinterpret_cast<himo2_class*>(h.mem));
+      ZmHimo2Trace(reinterpret_cast<himo2_class*>(h.mem));  // (dev)
     }
   }
 }
@@ -930,13 +936,13 @@ void ZmActorsDraw() {
       continue;
     }
     if (h.name == fpcNm_HOOKSHOT_e) {
-      daHookshot_Draw((daHookshot_c*)h.actor);
+      daHookshot_Draw(static_cast<daHookshot_c*>(h.actor));
     } else if (h.name == fpcNm_ARROW_ICEEFF_e) {
       daArrow_Iceeff_Draw(h.actor);
     } else if (h.name == fpcNm_ARROW_LIGHTEFF_e) {
       daArrow_Lighteff_Draw(h.actor);
     } else if (h.name == fpcNm_HIMO2_e) {
-      daHimo2_Draw((himo2_class*)h.mem);
+      daHimo2_Draw(reinterpret_cast<himo2_class*>(h.mem));
     }
   }
 }
@@ -962,7 +968,8 @@ fpc_ProcID fopAcM_createChild(s16 name, fpc_ProcID parent, u32 param, cXyz* pos,
       return fpcM_ERROR_PROCESS_ID_e;
     }
     ::zm::Dev("WW actor {} created (no TP process, id {:#x}, parent {:#x})",
-              int(name), u32(fopAcM_GetID(a)), u32(parent));
+              static_cast<int>(name), static_cast<u32>(fopAcM_GetID(a)),
+              static_cast<u32>(parent));
     return fopAcM_GetID(a);
   }
   return fpcM_ERROR_PROCESS_ID_e;
@@ -1000,7 +1007,7 @@ int ZmHorseComboType(fopAc_ac_c* tp) {
 
 // his WW arrow only (its TP arrow is TP's to keep or delete)
 void ZmHorseArrowDrop(HostedActor& h) {
-  daArrow_c* a = (daArrow_c*)h.actor;
+  daArrow_c* a = static_cast<daArrow_c*>(h.actor);
   daArrowDelete(a);
   if (a->heap) {
     mDoExt_destroySolidHeap(a->heap);
@@ -1036,14 +1043,15 @@ void ZmHorseArrowAfter(fopAc_ac_c* tp) {
       if (a == nullptr) {
         return;
       }
-      daArrow_c* arrow = (daArrow_c*)a;
+      daArrow_c* arrow = static_cast<daArrow_c*>(a);
       arrow->mStts.Init(10, 0xFF, tp);
       // (TP's arrow hit sound and mark, as ZmActorCreate)
       arrow->mAtCps.SetAtSe(::dCcD_SE_23);
       arrow->mAtCps.SetAtHitMark(1);
       slot.horse = true;
       ::zm::Dev("horse magic arrow: WW type {} made with TP arrow {:#x}",
-                int(arrow->mArrowType), u32(fopAcM_GetID(tp)));
+                static_cast<int>(arrow->mArrowType),
+                static_cast<u32>(fopAcM_GetID(tp)));
       return;
     }
     return;
@@ -1051,7 +1059,7 @@ void ZmHorseArrowAfter(fopAc_ac_c* tp) {
   if (!h->horse || h->horse_flying || h->deleting) {
     return;
   }
-  daArrow_c* a = (daArrow_c*)h->actor;
+  daArrow_c* a = static_cast<daArrow_c*>(h->actor);
   a->old = a->current;
   if (fopAcM_GetParam(tp) == 0) {
     // nocked: in his left hand (setKeepMatrix), its aura made (setLightEffect)
@@ -1072,8 +1080,8 @@ void ZmHorseArrowAfter(fopAc_ac_c* tp) {
   ZmShellFollow(*h);
   ::zm::Dev(
       "horse magic arrow: shot type {} from ({:.0f}, {:.0f}, {:.0f}) speed {:.0f}",
-      int(a->mArrowType), a->current.pos.x, a->current.pos.y, a->current.pos.z,
-      a->speed.abs());
+      static_cast<int>(a->mArrowType), a->current.pos.x, a->current.pos.y,
+      a->current.pos.z, a->speed.abs());
 }
 
 // Every frame (hooks.cpp, after Link): a nocked one TP put away (bow lowered,
