@@ -54,38 +54,49 @@ See [CREDITS.md](CREDITS.md) for pack links, checksums, licenses, and upstream p
 ## Source layout
 
 ```text
-mod/                         the mod: CMakeLists.txt (sources in link order), mod.json, res/
+mod/                         the mod: CMakeLists.txt (sources in link order), mod.json
   src/                       ZeldaMix's own C++
     mod.cc, mod.h            entry points (load, per-frame update, unload) and what every part shares
     mod_state.cc             first-launch conversion on a background thread, then loading HD Link
     mods_menu_panel.cc       the mod's panel in Dusklight's Mods menu (the Wind Waker HD folder)
     tp_player_hooks.cc, .h   the hooks on TP's player (daAlink_c): when WW Link runs and is drawn
     hd_link.cc, .h           HD Link's model: loaded, posed and drawn with TP's lights
-    dev_tools/               lab and developer tools (dev.log trace, pad scripts, dumps), off by default
+    dev_tools/               the dev.log trace, and lab tools (pad scripts, keyboard stick, stall
+                             watchdog, dumps) that run only when their ZM_DEV_* switch is set
     generated/               headers made from sheets/*.json by tools/sheets.py (never edit them)
     wwhd_converter/          reads the player's Wind Waker HD dump, writes J3D files TP's engine loads
     ww_link/                 Wind Waker Link at run time
       player_unit.cc, .h     the player unit: tww's daPy_lk_c and the parts below, compiled as one file
       player_unit/           the .inc parts of the player unit (inside namespace ww)
+        link_switch.inc      the switch between WW Link and TP Link, and the Collection screen preview
         engine/              Wind Waker engine calls answered by TP's engine; generated and tww data tables
-        moves/               body, face, shadow, clothes, ledges, rolls, parry, knock-back, death
+        moves/               body, face, head turn, shadow, clothes, grabs and lifts, ledges, rolls,
+                             parry, ending blow, knock-back, death
         ww_items/            his own items: hosted item actors, arrows, bombs, hookshot, grappling hook
-        tp_items/            TP's items in his hands: shields, Wooden Sword, slingshot, rod, boots, ...
-        tp_world/            TP's world: Epona, the wolf, sumo, cannons, switches, damage kinds
+        tp_items/            TP's items in his hands: shields, Wooden Sword, slingshot, lantern,
+                             bottles, rod, Iron Boots, Ball and Chain, Spinner, Dominion Rod, ice leaf
+                             board, Zora Armor swimming, Magic Armor
+        tp_world/            TP's world: Epona, the wolf, Midna's call, sumo, Gorons, cannons, call
+                             grass, twilight gates, switches, quicksand, damage kinds
         cutscenes/           his poses and faces in TP's events and cutscenes
         lab/                 lab-only tools that must live in the unit
         excluded/            stubs for tww player parts the build leaves out (made by tools/ww_exclude.py)
       particle_unit.cc, .h   Wind Waker's particle runtime (tww's JParticle), compiled as one file
       tp_bridge.cc, .h       the bridge between his code (namespace ww) and TP's world
       resources.cc, .h       his converted archives, answered by tww's resource indices
-      tp_side_modules.h      what the folders below declare for the rest of the mod
+      tp_side_modules.h      the entry points of the modules below that have no header of their own
+                             (8 have one: sound, battle music, lock-on camera, parry, Hero's Charm,
+                             magic meter, item ring, Hero's Shade lessons)
+      link_switch_button.cc  the Switch Link button in TP's Collection screen
       audio/                 his sounds, voices, battle music and item-get fanfare
       camera/                the lock-on camera, the Z-target arrow and the item cameras
-      moves/                 parry windows, guard, lift and grabs for TP's actors; the Switch Link button
-      ww_items/              his items as TP actors: arrows, bombs, boomerang, leaf, hammer, ring, magic
+      moves/                 parry windows, guard, lift and grabs for TP's actors
+      ww_items/              his items as TP actors (arrows, magic arrows, bombs, boomerang, hookshot,
+                             Deku Leaf, Skull Hammer, Telescope, Hero's Charm), the WW item ring, the
+                             magic meter and the Hero's Charm boss bar
       tp_items/              TP's items he holds (the fishing rod)
       tp_world/              TP's world reacting to him: Gorons, Epona, sumo, the wolf, ball switches
-      cutscenes/             the Hero's Shade lessons and their text
+      cutscenes/             the Hero's Shade lessons, their text and their lab previews
   third_party/tww/           zeldaret/tww's player and particle code (CC0), changed only by tools/ww_*.py
 sheets/                      design sheets (JSON): hooks, moves, items, assets; checked by tools/sheets.py
 tools/                       Python tools: sheets, the port tools for the vendored tree, generators
@@ -93,6 +104,11 @@ tools/                       Python tools: sheets, the port tools for the vendor
   fmt/                       the formatting scripts (fmt.sh, fmtcheck.sh)
 docs/                        STYLE.md (code style and its exceptions), RENAMES.tsv (old to new names)
 ```
+
+`mod/third_party/tww/README.md` predates the folder rename and still says
+`mod/ww/tww` and `mod/src/ww/compat`: it belongs to the verbatim vendored
+files, which only the port tools change. Their history is
+`git log -p -- mod/ww/tww mod/third_party/tww`.
 
 TP's own player, `daAlink_c`, stays the registered player: every TP actor,
 event and menu keeps talking to it. `tp_player_hooks.cc` hooks it so that Wind

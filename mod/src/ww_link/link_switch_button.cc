@@ -1,6 +1,6 @@
 // Switch Link button in TP's Collection screen (d_menu_collect.cpp; design:
 // memory zeldamix-link-switch, swap logic:
-// ww_link/player_unit/moves/link_switch.inc).
+// ww_link/player_unit/link_switch.inc).
 //
 // The button is TP's own Save button drawn a second time: a pane (ZmButton) in
 // TP's button row (sa_op_n) with Save's bounds borrows Save's children (its

@@ -6,7 +6,8 @@ to Dusklight's (TP's) engine, where a compat definition in
 mod/src/ww_link/player_unit can't do it (member names of TP classes, forward
 declarations that would hide TP classes). Each rule is a regex with the
 reason; the script is idempotent and the result is committed, so
-`git log -p mod/third_party/tww` shows every change.
+`git log -p -- mod/ww/tww mod/third_party/tww` shows every change (the tree
+was mod/ww/tww before the folder rename).
 
 Each entry of RULES is a tuple (pattern, replacement, reason) or (pattern,
 replacement, reason, file name); a rule with a file name applies to that file

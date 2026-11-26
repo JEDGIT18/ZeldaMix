@@ -61,7 +61,7 @@ ModResult InstallBoomerangHooks(ModError* error);
 // ww_link/camera/item_cameras.cc
 ModResult InstallCameraHooks(ModError* error);
 
-// ww_link/moves/link_switch_button.cc
+// ww_link/link_switch_button.cc
 // Installs the Collection screen's Switch Link button.
 ModResult InstallCollectHooks(ModError* error);
 

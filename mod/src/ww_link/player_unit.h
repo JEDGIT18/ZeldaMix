@@ -122,7 +122,7 @@ void WwGoroncatchDev();
 // TP's Goron / goat catch procs run Link now.
 bool WwGoroncatchTpRuns(daAlink_c* link);
 
-// ww_link/player_unit/moves/link_switch.inc
+// ww_link/player_unit/link_switch.inc
 // TP Link plays this save file (Switch Link).
 bool LinkTpMode();
 // Switch Link's state: a swap may happen now (Link stands on the ground, as of

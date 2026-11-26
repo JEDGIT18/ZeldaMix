@@ -375,14 +375,14 @@ All 57 (clang `-Wexit-time-destructors`). "local" = function-local `static`.
 | `ww_link/audio/tp_link_voices.cc` | two locals `s_seen` (vector) |
 | `ww_link/camera/lock_on_arrow.cc` | `g_cur` (holds a TP `mDoExt_bckAnm`) |
 | `ww_link/cutscenes/heros_shade_text.cc` | `g_built` (map) |
-| `ww_link/moves/link_switch_button.cc` | `g_look` (Look) |
+| `ww_link/link_switch_button.cc` | `g_look` (Look) |
 | `ww_link/particle_unit.cc` | `g_particle_packet` (a TP `J3DPacket`); locals `kHiddenIds`, `s_seen` (vectors) |
 | `ww_link/player_unit/engine/ww_engine_calls.inc` | locals `s_pla[16]`, `s_pla` (TP `cM3dGPla`) |
 | `ww_link/player_unit/lab/deku_leaf_lab.inc` | local `s_last` (string) |
+| `ww_link/player_unit/link_switch.inc` | local `s_at` (vector), local `s_last` (string), `g_pv` (Preview) |
 | `ww_link/player_unit/moves/body.inc` | locals `s_table`, `s_torso`, `s_ids`, `s_list` (vectors) |
 | `ww_link/player_unit/moves/clothes.inc` | `s_green_tunic` (vector) |
 | `ww_link/player_unit/moves/ending_blow.inc` | `s_spin_sph` (TP `dCcD_Sph`) |
-| `ww_link/player_unit/moves/link_switch.inc` | local `s_at` (vector), local `s_last` (string), `g_pv` (Preview) |
 | `ww_link/player_unit/tp_items/iron_boots_magnets.inc` | `s_zm_magne_poly`, `s_zm_fly_poly` (TP `cBgS_PolyInfo`) |
 | `ww_link/player_unit/tp_world/cannons.inc` | local `s_last` (string) |
 | `ww_link/player_unit/tp_world/epona.inc` | `s_hs_start_angle` (TP `csXyz`), `s_hs_blur` (`daBoomerang_blur_c`) |

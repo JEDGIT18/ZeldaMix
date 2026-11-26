@@ -4,7 +4,8 @@
 The runtime is mod/third_party/tww/{include,src}/JParticle and d_particle; it is
 adapted to Dusklight (TP) on PC, inside namespace ww. Run after
 tools/ww_includes.py. Idempotent; the result is committed, so
-`git log -p mod/third_party/tww` shows every change.
+`git log -p -- mod/ww/tww mod/third_party/tww` shows every change (the tree
+was mod/ww/tww before the folder rename).
 
 1. Endianness: the *Data structs overlay .jpc file bytes, which stay
    big-endian. Their multi-byte fields become Dusklight's BE(T)
