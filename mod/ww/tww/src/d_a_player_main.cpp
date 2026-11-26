@@ -10213,7 +10213,7 @@ void daPy_lk_c::setCollision() {
         mFanWindCps.SetR(in_f31);
         dComIfG_Ccsp()->Set(&mFanWindCps);
         dComIfG_Ccsp()->SetMass(&mFanWindCps, 1);
-        ::zm::FanWindCps(sp94, sp88, in_f31, spC4); // [zeldamix] TP's gale + tornado wind (tp_dekuleaf.cpp)
+        ::zm::FanWindCps(sp94, sp88, in_f31, spC4); // [zeldamix] TP's gale + tornado wind (tp_dekuleaf.cc)
     } else {
         mFanWindCps.ResetAtHit();
     }
@@ -10230,7 +10230,7 @@ void daPy_lk_c::setCollision() {
         }
         dComIfG_Ccsp()->Set(&mFanWindSph);
         dComIfG_Ccsp()->SetMass(&mFanWindSph, 1);
-        ::zm::FanWindSph(mFanWindSph.GetC(), mFanWindSph.GetR()); // [zeldamix] TP's winds (tp_dekuleaf.cpp)
+        ::zm::FanWindSph(mFanWindSph.GetC(), mFanWindSph.GetR()); // [zeldamix] TP's winds (tp_dekuleaf.cc)
         m353A--;
     } else {
         mFanWindSph.ResetAtHit();

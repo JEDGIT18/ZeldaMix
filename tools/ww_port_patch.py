@@ -2413,22 +2413,22 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # gale + tornado winds, per-target lists)
     (
         r"(static dCcD_SrcCps l_fan_wind_cps_src = \{\r?\n(?:.*\r?\n){3}        /\* SrcObjAt  Type    \*/ )AT_TYPE_WIND,",
-        r"\g<1>0, // [zeldamix] TP's winds instead (tp_dekuleaf.cpp)",
+        r"\g<1>0, // [zeldamix] TP's winds instead (tp_dekuleaf.cc)",
         "leaf gust capsule: no WW wind type",
     ),
     (
         r"(static dCcD_SrcSph l_fan_wind_sph_src = \{\r?\n(?:.*\r?\n){3}        /\* SrcObjAt  Type    \*/ )AT_TYPE_WIND,",
-        r"\g<1>0, // [zeldamix] TP's winds instead (tp_dekuleaf.cpp)",
+        r"\g<1>0, // [zeldamix] TP's winds instead (tp_dekuleaf.cc)",
         "leaf burst sphere: no WW wind type",
     ),
     (
         r"^( +)dComIfG_Ccsp\(\)->SetMass\(&mFanWindCps, 1\);(\r?\n)(?! +::zm::FanWindCps)",
-        r"\1dComIfG_Ccsp()->SetMass(&mFanWindCps, 1);\2\1::zm::FanWindCps(sp94, sp88, in_f31, spC4); // [zeldamix] TP's gale + tornado wind (tp_dekuleaf.cpp)\2",
+        r"\1dComIfG_Ccsp()->SetMass(&mFanWindCps, 1);\2\1::zm::FanWindCps(sp94, sp88, in_f31, spC4); // [zeldamix] TP's gale + tornado wind (tp_dekuleaf.cc)\2",
         "leaf gust capsule -> TP winds",
     ),
     (
         r"^( +)dComIfG_Ccsp\(\)->SetMass\(&mFanWindSph, 1\);(\r?\n)(?! +::zm::FanWindSph)",
-        r"\1dComIfG_Ccsp()->SetMass(&mFanWindSph, 1);\2\1::zm::FanWindSph(mFanWindSph.GetC(), mFanWindSph.GetR()); // [zeldamix] TP's winds (tp_dekuleaf.cpp)\2",
+        r"\1dComIfG_Ccsp()->SetMass(&mFanWindSph, 1);\2\1::zm::FanWindSph(mFanWindSph.GetC(), mFanWindSph.GetR()); // [zeldamix] TP's winds (tp_dekuleaf.cc)\2",
         "leaf burst sphere -> TP winds",
     ),
     # His wind cylinder takes TP's winds as TP Link's does (d_a_alink.cpp
@@ -2515,7 +2515,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # (d_a_cstatue.cpp, radius 240)
     (
         r"^(    if \(param_1 != NULL && m355C == 0\) \{(\r?\n))(?!        ::zm::HammerShock)",
-        r"\1        ::zm::HammerShock(*param_2); // [zeldamix] TP's statue ground shock (tp_hammer.cpp)\2",
+        r"\1        ::zm::HammerShock(*param_2); // [zeldamix] TP's statue ground shock (tp_hammer.cc)\2",
         "hammer ground shock",
     ),
     # The smash's whirl (HM_SENPU00, a stripe-cross ring of 36 particles under a
