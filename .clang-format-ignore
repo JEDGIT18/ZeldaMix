@@ -1,0 +1,19 @@
+# Files clang-format must leave alone (clang-format 18+ reads this file).
+# Patterns are relative to this folder; "*" stops at "/", "**" crosses it. Note:
+# through stdin (editors) clang-format returns NOTHING for an ignored file. The
+# vendored tww tree is therefore not listed here: mod/third_party has a
+# .clang-format with DisableFormat: true, which returns its files unchanged.
+
+# Generated: change the generator, never the output.
+mod/src/generated/**
+**/*.gen.h
+**/*.gen.inc
+
+# tww's player parts the build leaves out (kept for reference).
+mod/src/ww_link/player_unit/excluded/**
+
+# Copied from zeldaret/tww (CC0) as data tables: tww's layout.
+mod/src/ww_link/player_unit/engine/ww_event_flags.inc
+mod/src/ww_link/player_unit/engine/ww_jgeometry.h
+mod/src/ww_link/player_unit/engine/ww_particle_name.inc
+mod/src/ww_link/player_unit/engine/ww_particle_name_tables.inc

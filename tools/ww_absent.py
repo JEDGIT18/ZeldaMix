@@ -1,17 +1,26 @@
 #!/usr/bin/env python3
-"""Generates mod/src/ww/compat/ww_absent.gen.hpp: inert stand-ins (inside namespace ww) for Wind
-Waker actors and systems that don't exist in Twilight Princess (the ship, Bokoblins,
-...). Each class keeps the member function names from its zeldaret/tww header; every
-method accepts any arguments and returns a neutral value. The player code reaches these only through
-pointers that are always NULL in TP (dComIfGp_getShipActor() etc.), so nothing here runs; it lets
-the code around those branches compile unchanged.
+"""Generates ww_absent.gen.inc: stand-ins for absent WW types.
+
+Output: mod/src/ww_link/player_unit/engine/ww_absent.gen.inc. The fragment
+holds inert stand-ins (inside namespace ww) for Wind Waker actors and systems
+that don't exist in Twilight Princess (the ship, Bokoblins, ...).
+Each class keeps the member function names from its zeldaret/tww header; every
+method accepts any arguments and returns a neutral value. The player code
+reaches these only through pointers that are always NULL in TP
+(dComIfGp_getShipActor() etc.), so nothing here runs; it lets the code around
+those branches compile unchanged.
 """
+
+from __future__ import annotations
+
 import os
 import re
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TWW = os.path.join(os.path.dirname(HERE), "tww", "include")
-OUT = os.path.join(HERE, "mod", "src", "ww", "compat", "ww_absent.gen.hpp")
+OUT = os.path.join(
+    HERE, "mod", "src", "ww_link", "player_unit", "engine", "ww_absent.gen.inc"
+)
 
 # class name -> (tww header, base in TP)
 CLASSES = {
@@ -26,86 +35,128 @@ CLASSES = {
 }
 
 
-def class_body(text, name):
-    m = re.search(r"\b(class|struct)\s+%s\b[^;{]*\{" % re.escape(name), text)
-    if not m:
+def class_body(text: str, name: str) -> str | None:
+    """Returns the text between the braces of class or struct `name`.
+
+    Args:
+      text: C++ source text.
+      name: The class or struct to find.
+
+    Returns:
+      The body (without its outer braces), or None if `text` does not define
+      `name`. An unclosed body runs to the end of `text` (less its last
+      character).
+    """
+    match = re.search(
+        r"\b(class|struct)\s+%s\b[^;{]*\{" % re.escape(name), text
+    )
+    if not match:
         return None
-    i, depth = m.end(), 1
+    i, depth = match.end(), 1
     while i < len(text) and depth:
         depth += {"{": 1, "}": -1}.get(text[i], 0)
         i += 1
-    return text[m.end():i - 1]
+    return text[match.end() : i - 1]
 
 
-def strip(text):
+def strip(text: str) -> str:
+    """Returns the C++ source text without its /* */ and // comments."""
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
     return re.sub(r"//[^\n]*", "", text)
 
 
-def methods_and_enums(body):
+def methods_and_enums(body: str) -> tuple[list[str], set[str], list[str]]:
+    """Lists the member functions and enumerators a class body declares.
+
+    Args:
+      body: A class body as class_body() returns it (comments stripped).
+
+    Returns:
+      A tuple (names, statics, enum_items): the sorted names of the member
+      functions (no destructors, no operators), the set of those declared
+      static, and the enumerators of the body's enums as written (with any
+      `= value`), in order.
+    """
     # drop nested braces (inline bodies, nested types) but keep enum contents
     enums = re.findall(r"\benum\s*\w*\s*\{([^{}]*)\}", body)
-    flat, depth = [], 0
-    for ch in body:
-        if ch == "{":
+    flat_chars, depth = [], 0
+    for char in body:
+        if char == "{":
             depth += 1
             continue
-        if ch == "}":
+        if char == "}":
             depth -= 1
-            flat.append(";")
+            flat_chars.append(";")
             continue
         if depth == 0:
-            flat.append(ch)
-    flat = "".join(flat)
+            flat_chars.append(char)
+    flat = "".join(flat_chars)
     names = set()
     statics = set()
     for decl in flat.split(";"):
         decl = decl.strip()
-        mm = re.search(r"(?:^|[\s\*&])(~?\w+)\s*\([^()]*(\([^()]*\)[^()]*)*\)\s*(const)?\s*$", decl)
-        if mm and not decl.startswith(("typedef", "friend", "enum")):
-            n = mm.group(1)
-            if n.startswith("~") or n in ("operator",):
+        match = re.search(
+            r"(?:^|[\s\*&])(~?\w+)\s*\([^()]*(\([^()]*\)[^()]*)*\)\s*(const)?\s*$",  # regex kept whole, so pylint: disable=line-too-long
+            decl,
+        )
+        if match and not decl.startswith(("typedef", "friend", "enum")):
+            name = match.group(1)
+            if name.startswith("~") or name in ("operator",):
                 continue
-            names.add(n)
+            names.add(name)
             if re.match(r"\s*static\b", decl):
-                statics.add(n)
+                statics.add(name)
     enum_items = []
-    for e in enums:
-        for item in e.split(","):
+    for enum_body in enums:
+        for item in enum_body.split(","):
             item = item.strip()
             if item:
                 enum_items.append(item)
     return sorted(names), statics, enum_items
 
 
-def main():
-    out = ["// Generated by tools/ww_absent.py from zeldaret/tww headers. Included inside namespace ww.",
-           "#pragma once", "",
-           "// Converts to any type as its default value (for stand-ins whose results are never used in TP).",
-           "struct ww_absent_value {",
-           "    template <class T> operator T() const { return T{}; }",
-           "    template <class T> operator T*() const { return nullptr; }",
-           "};",
-           "template <class T> inline bool operator==(const ww_absent_value&, const T&) { return false; }",
-           "template <class T> inline bool operator!=(const ww_absent_value&, const T&) { return true; }", ""]
+def main() -> None:
+    """Writes OUT from the tww headers of CLASSES and prints where."""
+    # Generated C++ lines kept whole, so pylint: disable=line-too-long
+    out = [
+        "// Generated by tools/ww_absent.py from zeldaret/tww headers. Included inside namespace ww.",
+        "",
+        "// Converts to any type as its default value (for stand-ins whose results are never used in TP).",
+        "struct ww_absent_value {",
+        "    template <class T> operator T() const { return T{}; }",
+        "    template <class T> operator T*() const { return nullptr; }",
+        "};",
+        "template <class T> inline bool operator==(const ww_absent_value&, const T&) { return false; }",
+        "template <class T> inline bool operator!=(const ww_absent_value&, const T&) { return true; }",
+        "",
+    ]
+    # pylint: enable=line-too-long
     for cls, (hdr, base) in CLASSES.items():
         path = os.path.join(TWW, hdr)
-        body = class_body(strip(open(path, encoding="utf-8", errors="replace").read()), cls) if os.path.exists(path) else None
+        body = None
+        if os.path.exists(path):
+            with open(path, encoding="utf-8", errors="replace") as f:
+                body = class_body(strip(f.read()), cls)
         names, statics, enums = methods_and_enums(body or "")
-        out.append("// %s: absent in Twilight Princess (from tww %s)" % (cls, hdr))
+        out.append(
+            "// %s: absent in Twilight Princess (from tww %s)" % (cls, hdr)
+        )
         out.append("class %s%s {" % (cls, " : public " + base if base else ""))
         out.append("public:")
         if enums:
             out.append("    enum { %s };" % ", ".join(enums))
-        for n in names:
-            if n == cls:
+        for name in names:
+            if name == cls:
                 continue
-            st = "static " if n in statics else ""
-            out.append("    template <class... A> %sww_absent_value %s(A&&...) %s{ return {}; }" % (
-                st, n, "" if st else "const "))
+            static_kw = "static " if name in statics else ""
+            out.append(
+                "    template <class... A> %sww_absent_value %s(A&&...) %s{ return {}; }"  # C++ line kept whole, so pylint: disable=line-too-long
+                % (static_kw, name, "" if static_kw else "const ")
+            )
         out.append("};")
         out.append("")
-    open(OUT, "w", encoding="utf-8", newline="\n").write("\n".join(out))
+    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(out))
     print("wrote %s (%d classes)" % (OUT, len(CLASSES)))
 
 

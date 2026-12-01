@@ -70,3 +70,56 @@ and milestones.
     Epona standing with shield on arm, and dev-trace per-frame proc deduplication.
   - **D113 (`feat/fall-damage-c`, `2feea88`):** TP fall damage (`-4` at `>=2000`, `-8` at `>=6000`), `3000`-unit
     roll-cancel, and jump-cut landing parity.
+
+## Style Refactor — Google C++ / Python style guides, from `c184c1b`
+
+- **Scope:** our C++ (`mod/src`, `tools/convert_cli`: 170 files) and Python (`tools/*.py`, `tools/fmt/`) brought to
+  the Google style guides as fetched on 2026-11-25, starting from main at `c184c1b`, on a branch merged phase by
+  phase (`--no-ff`). Not touched: the vendored tree `mod/ww/tww` (only the port tools write there), generated files
+  (their generators changed), the four tables copied from tww, `sheets/*.json`. Rules, exceptions with their
+  reasons, how to check a change, and what the code still does not follow: `docs/STYLE.md`.
+- **Behaviour unchanged.** Every commit was compared as object code with the commit before it (a proof tool outside
+  the repository: objects per section and relocation, normalised DLL, `.dusk` package, link order, warnings;
+  generators re-run with no diff; Python tools against golden outputs). Formatting, Python, token, header-guard,
+  comment and lint commits compile to identical objects. Braces, module headers, the renames, the named casts in
+  `ww/compat` and `ww/particle_tu`, and the file rename compile to the same instructions and data with moved
+  addresses (layout only, static-initialiser and hook order unchanged); each of those merges also passed the lab
+  regression suite against a control build in the same session. `kConverterVersion` stays 92: converted assets stay
+  valid.
+- **Formatting:** clang-format 22.1.3 on a Google base (`.clang-format`): 80 columns, 2-space indent, braces on
+  every controlled statement, includes never sorted (`mod.h` must come first). Whole string literals stay on one
+  line (345 lines). Formatting commits are in `.git-blame-ignore-revs`; `tools/fmt/fmt.sh` / `fmtcheck.sh`.
+- **Tokens and casts:** `nullptr`, `255.0f` float literals, `++i`, `override` / `explicit` / `default:`, namespace
+  closing comments, no using-directives; `f32(x)` and C-style casts became `static_cast` / `reinterpret_cast`.
+- **Headers:** `#define` guards `ZELDAMIX_<PATH>_<FILE>_H_` instead of `#pragma once`; the 13 fragment headers
+  became `.inc` (`ww_engine.hpp` -> `ww_engine.inc`, `ww_himo2.hpp` -> `ww_himo2_pre.inc`); module headers
+  (`dev.h`, `hooks.h`, `ww/bridge.h`, `ww/player_tu.h`, `ww/tp_hooks.h`, ...) replace hand-written prototypes.
+- **Names** (`docs/RENAMES.tsv`, old -> new, checked against both trees): functions and methods PascalCase
+  (`ww_body_create` -> `WwBodyCreate`, `dump_tp_link_materials` -> `DumpTpLinkMaterials`); namespace-scope and
+  static variables `g_` / `s_` + snake_case (`g_hdLink` -> `g_hd_link`, `s_greenTunic` -> `s_green_tunic`);
+  constants `kName` (`ZM_TP_AT_GRP_ALL` -> `kZmTpAtGrpAll`); types (`dBgS_ww` -> `WwBgs`); enumerators (`BrowMask`
+  -> `kBrowMask`); class members `name_` (`m_data` -> `data_`); struct fields, locals and parameters snake_case
+  (`texH` -> `tex_h`). Our names that the port rules write into the vendored tree changed with the rules
+  (`zm_grab_stts` -> `ZmGrabStts`). Kept: names shaped like the TP / WW / SDK API, `ZM_DEV_*` switches, tuning-file
+  lines and every runtime string, the five converter functions `sheets/assets.json` names.
+- **Files:** `.cpp` / `.hpp` -> `.cc` / `.h`; generated `.gen.hpp` -> `.gen.h`, or `.gen.inc` for the three
+  generated fragments. Comments and docs name the new files; runtime strings and sheet text keep the old ones.
+- **Folders and files renamed for meaning** (2026-11-26, after the user found the old names said nothing): the
+  folders say what they hold and the files what they do (README "Source layout"; `docs/RENAMES.tsv` has one row per
+  file). For example `ww/compat/ww_engine.inc` -> `ww_link/player_unit/engine/ww_engine_calls.inc`,
+  `ww/tp_collect.cc` -> `ww_link/link_switch_button.cc`, `hd/archive.cc` -> `wwhd_converter/yaz0_sarc.cc`,
+  `hooks.cc` -> `tp_player_hooks.cc`, `mod/ww/tww/` -> `mod/third_party/tww/` (also `gen/` -> `generated/`,
+  `dev.h` -> `dev_tools/dev_tools.h`, `ww/player_tu.cc` -> `ww_link/player_unit.cc`). The CMake source lists are
+  now written out in link order (a sorted glob would have re-ordered static initialisers; a configure-time check
+  stops with the file name when list and folder disagree); #include strings name
+  each file from `mod/src`; guards, generators, port tools and lint settings follow the paths. Same proofs as the
+  file rename: the moved `.cc` files compile to the same code and data; only the player unit's `.bss` variables
+  sit in another order (289 of them), and the unnamed-namespace hash in 11 RTTI type names follows the path;
+  every other commit gives identical objects. Older entries of this log keep the names of their time.
+- **Comments:** a file comment on every file; comments added on functions and globals that had none.
+- **Python:** pyink 26.5.1, pylint 4.1.4 (`tools/pylintrc`, Google's rc), pyrefly 1.5.0 (`pyproject.toml`); type
+  annotations, docstrings, `main()`, `with` for files. The tools now need Python 3.10 or later (checked with 3.11).
+- **Lint settings in the repo:** `.clang-format`, `.clang-format-ignore`, `CPPLINT.cfg` (plus four in `mod/`,
+  `mod/src/`, `mod/src/ww/`, `mod/src/ww/compat/`), a read-only `.clang-tidy` (never `--fix`: its fix-its write into
+  the shared Dusklight checkout), `pyproject.toml`, `tools/pylintrc`, `tools/fmt/`. cpplint, pylint and pyrefly
+  report 0 findings.

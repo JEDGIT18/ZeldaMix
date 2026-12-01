@@ -1,0 +1,54 @@
+---
+# ZeldaMix C++ format: Google style, C++20, 80 columns.
+# Each setting below differs from BasedOnStyle: Google or is set on purpose;
+# docs/STYLE.md says why.
+Language: Cpp
+BasedOnStyle: Google
+Standard: c++20
+ColumnLimit: 80
+
+# Includes: the order is deliberate in places (mod.h before the game
+# headers, .inc fragments inside namespace ww). Never sort, never regroup.
+SortIncludes: Never
+IncludeBlocks: Preserve
+
+# Braces on every controlled statement (cppguide: "Put any controlled
+# statements inside blocks"). The only setting that adds tokens: braces.
+InsertBraces: true
+
+# Otherwise formatting changes whitespace and comments only, never tokens.
+SortUsingDeclarations: Never
+RemoveSemicolon: false
+RemoveParentheses: Leave
+RemoveBracesLLVM: false
+QualifierAlignment: Leave
+EnumTrailingComma: Leave
+IntegerLiteralSeparator:
+  Binary: 0
+  Decimal: 0
+  Hex: 0
+RawStringFormats: []
+
+# Runtime strings (dev.log messages, ZM_DEV_* names, live-file lines) stay
+# whole, so a grep of the source still finds them.
+BreakStringLiterals: false
+
+# The code is pointer-left today; never guess from the file.
+DerivePointerAlignment: false
+PointerAlignment: Left
+
+LineEnding: DeriveLF
+InsertNewlineAtEOF: true
+
+# "case X: return Y;" stays on one line (cppguide: "case 2: break;").
+AllowShortCaseLabelsOnASingleLine: true
+
+# Comment lines clang-format must not reflow: indented continuation lines
+# (hanging indents, tables, ASCII layouts), list items, and lines with
+# column alignment (3 or more spaces in a row).
+CommentPragmas: '^ IWYU pragma:|^  |^ [-*] |^ [0-9]+[.)] |\S   +\S'
+
+# Macros the mod's files use as statements (no semicolon after them).
+StatementMacros:
+  - ZM_KN_TEST
+...
