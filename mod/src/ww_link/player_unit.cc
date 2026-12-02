@@ -153,6 +153,12 @@ bool ZmShieldBack(daPy_lk_c* link);
 bool ZmPedestalStrike();
 // switch_turn.inc: TP's push/pull wall within reach
 bool ZmPushWallNear(daPy_lk_c* link);
+// crawl_holes.inc: no wall collision at a TP crawl hole's mouth
+void ZmCrawlHoleCollision(daPy_lk_c* link);
+// crawl_holes.inc: TP's "Enter" at a crawl hole, A crawls in
+bool ZmCrawlHoleCheck(daPy_lk_c* link);
+// crawl_holes.inc: that crawl still on its way in (as R held, stick ahead)
+bool ZmCrawlEntering();
 BOOL ZmFreezeCheck(daPy_lk_c* link);  // freeze_and_burn.inc: TP's freezing ice
 // freeze_and_burn.inc: TP's ice blows
 BOOL ZmFreezeHit(daPy_lk_c* link, int spl);
@@ -237,6 +243,8 @@ bool ZmMagneBootsButton(daPy_lk_c* link, u16 item_no);
 #include "ww_link/player_unit/tp_items/dominion_rod.inc"  // TP's Dominion Rod
 // TP's turning switches (push/pull keep)
 #include "ww_link/player_unit/tp_world/switch_turn.inc"
+// TP's crawl holes (WW's crawl through their mouths)
+#include "ww_link/player_unit/tp_world/crawl_holes.inc"
 // TP's push blocks (lab spawn/trace)
 #include "ww_link/player_unit/tp_world/switch_push_blocks.inc"
 // ledges above WW's reach: a hop and climb

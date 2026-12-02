@@ -97,14 +97,14 @@ BOOL daPy_lk_c::changeCrawlAutoMoveProc(cXyz* param_1) {
     f32 temp_f28 = cM_scos(shape_angle.y);
     int var_r29 = 0;
 
-    sp70.x = param_1->x + (75.0f * temp_f31);
+    sp70.x = param_1->x + (95.0f /* [zeldamix] TP's tunnel size (WW 75) */ * temp_f31);
     sp70.y = param_1->y;
-    sp70.z = param_1->z + (75.0f * temp_f30);
+    sp70.z = param_1->z + (95.0f /* [zeldamix] TP's tunnel size (WW 75) */ * temp_f30);
     mLinkLinChk.Set(param_1, &sp70, this);
-    if (!dComIfG_Bgsp()->LineCross(&mLinkLinChk)) {
-        sp4C.x = sp70.x + (50.0f * temp_f30);
+    if (!dComIfG_Bgsp()->LineCross(&mLinkLinChk) || dComIfG_Bgsp()->GetWallCode(mLinkLinChk) == 6) { // [zeldamix] TP's crawl-hole mouth is no wall to a crawler
+        sp4C.x = sp70.x + (55.0f /* [zeldamix] TP's tunnel size (WW 50) */ * temp_f30);
         sp4C.y = sp70.y;
-        sp4C.z = sp70.z - (50.0f * temp_f31);
+        sp4C.z = sp70.z - (55.0f /* [zeldamix] TP's tunnel size (WW 50) */ * temp_f31);
 
         if (checkCrawlSideWall(&sp70, &sp4C, &sp34, &sp28, &spA, &sp8)) {
             var_r29 |= 1;
@@ -112,25 +112,25 @@ BOOL daPy_lk_c::changeCrawlAutoMoveProc(cXyz* param_1) {
             return false;
         }
     }
-    sp4C.x = param_1->x + (50.0f * temp_f28);
+    sp4C.x = param_1->x + (55.0f /* [zeldamix] TP's tunnel size (WW 50) */ * temp_f28);
     sp4C.y = param_1->y;
-    sp4C.z = param_1->z - (50.0f * temp_f29);
+    sp4C.z = param_1->z - (55.0f /* [zeldamix] TP's tunnel size (WW 50) */ * temp_f29);
 
     sp40 = (*param_1 * 2.0f) - sp4C;
     mLinkLinChk.Set(param_1, &sp4C, this);
     if (dComIfG_Bgsp()->LineCross(&mLinkLinChk)) {
         var_r29 |= 8;
-        sp58.x = sp40.x + (75.0f * temp_f29);
+        sp58.x = sp40.x + (95.0f /* [zeldamix] TP's tunnel size (WW 75) */ * temp_f29);
         sp58.y = sp40.y;
-        sp58.z = sp40.z + (75.0f * temp_f28);
+        sp58.z = sp40.z + (95.0f /* [zeldamix] TP's tunnel size (WW 75) */ * temp_f28);
         if (!checkCrawlSideWall(&sp40, &sp58, &sp34, &sp28, &spA, &sp8)) {
             return false;
         }
     } else {
         var_r29 |= 4;
-        sp58.x = sp4C.x - (75.0f * temp_f29);
+        sp58.x = sp4C.x - (95.0f /* [zeldamix] TP's tunnel size (WW 75) */ * temp_f29);
         sp58.y = sp4C.y;
-        sp58.z = sp4C.z - (75.0f * temp_f28);
+        sp58.z = sp4C.z - (95.0f /* [zeldamix] TP's tunnel size (WW 75) */ * temp_f28);
         if (!checkCrawlSideWall(&sp4C, &sp58, &sp34, &sp28, &spA, &sp8)) {
             return false;
         }
@@ -139,8 +139,8 @@ BOOL daPy_lk_c::changeCrawlAutoMoveProc(cXyz* param_1) {
             var_r29 |= 8;
         }
     }
-    f32 x1 = param_1->x - (75.0f * temp_f31);
-    f32 y1 = param_1->z - (75.0f * temp_f30);
+    f32 x1 = param_1->x - (95.0f /* [zeldamix] TP's tunnel size (WW 75) */ * temp_f31);
+    f32 y1 = param_1->z - (95.0f /* [zeldamix] TP's tunnel size (WW 75) */ * temp_f30);
     f32 spC;
     if (cM3d_Len2dSqPntAndSegLine(
             0.5f * (sp34.x + sp28.x),
@@ -163,7 +163,7 @@ BOOL daPy_lk_c::changeCrawlAutoMoveProc(cXyz* param_1) {
 /* 80138D50-80138F28       .text getCrawlMoveVec__9daPy_lk_cFP4cXyzP4cXyzP4cXyz */
 int daPy_lk_c::getCrawlMoveVec(cXyz* param_0, cXyz* param_1, cXyz* param_2) {
     mLinkLinChk.Set(param_0, param_1, this);
-    if (dComIfG_Bgsp()->LineCross(&mLinkLinChk)) {
+    if (dComIfG_Bgsp()->LineCross(&mLinkLinChk) && dComIfG_Bgsp()->GetWallCode(mLinkLinChk) != 6) { // [zeldamix] TP's crawl-hole mouth is no wall to a crawler
         cM3dGPla* triPla = dComIfG_Bgsp()->GetTriPla(mLinkLinChk);
         int iVar4 = dComIfG_Bgsp()->GetSpecialCode(mLinkLinChk);
         f32 temp = triPla->GetNP()->y;
@@ -214,7 +214,7 @@ BOOL daPy_lk_c::checkCrawlSideWall(cXyz* param_1, cXyz* param_2, cXyz* param_3, 
         *param_5 = cM_atan2s(plane->GetNP()->x, plane->GetNP()->z);
         cXyz local_78;
         cXyz local_90;
-        local_90 = *param_3 + (*plane->GetNP() * 75.0f);
+        local_90 = *param_3 + (*plane->GetNP() * 95.0f /* [zeldamix] TP's tunnel size (WW 75) */);
         local_78 = (local_90 + *param_3) * 0.5f;
         mLinkLinChk.Set(&local_78, &local_90, this);
         if (dComIfG_Bgsp()->LineCross(&mLinkLinChk)) {
@@ -223,7 +223,7 @@ BOOL daPy_lk_c::checkCrawlSideWall(cXyz* param_1, cXyz* param_2, cXyz* param_3, 
             *param_6 = cM_atan2s(plane->GetNP()->x, plane->GetNP()->z);
             cXyz local_9c = *param_3 - *param_4;
             f32 temp_f31 = local_9c.abs2XZ();
-            if (cLib_distanceAngleS(*param_5, *param_6) > 0x7F00 && temp_f31 < SQUARE(75.0f) && temp_f31 > SQUARE(60.0f)) {
+            if (cLib_distanceAngleS(*param_5, *param_6) > 0x7F00 && temp_f31 < SQUARE(95.0f) && temp_f31 > SQUARE(70.0f)) { // [zeldamix] TP's tunnel widths (WW 60 to 75)
                 return true;
             }
         }
@@ -292,9 +292,9 @@ BOOL daPy_lk_c::procCrawlStart() {
     local_20.y = 50.0f;
     mDoMtx_multVec(mpCLModel->getBaseTRMtx(), &local_20, &cStack_38);
     crawlBgCheck(&cStack_38, &cStack_38);
-    if (!spActionButton() || checkCrawlWaterIn()) {
+    if ((!spActionButton() && !ZmCrawlEntering()) || checkCrawlWaterIn()) { // [zeldamix] TP's Enter
         procCrawlEnd_init(0, shape_angle.x, shape_angle.z);
-    } else if (mStickDistance > 0.05f &&
+    } else if ((mStickDistance > 0.05f || ZmCrawlEntering()) && // [zeldamix] TP's Enter
                ((mFrameCtrlUnder[UNDER_MOVE0_e].getRate() < 0.01f) ||
                 (mFrameCtrlUnder[UNDER_MOVE0_e].getFrame() > m_HIO->mCrouch.m.field_0x28)))
     {
@@ -396,7 +396,7 @@ BOOL daPy_lk_c::procCrawlMove() {
         bVar5 = true;
         offModeFlg(ModeFlg_04000000);
     }
-    if ((bVar5 != false && !spActionButton()) || getSlidePolygon() != NULL || checkCrawlWaterIn()) {
+    if ((bVar5 != false && !spActionButton() && !ZmCrawlEntering() /* [zeldamix] TP's Enter */) || getSlidePolygon() != NULL || checkCrawlWaterIn()) {
         procCrawlEnd_init(1, shape_angle.x, shape_angle.z);
     } else {
         bVar4 = false;
@@ -409,8 +409,8 @@ BOOL daPy_lk_c::procCrawlMove() {
             bVar4 = true;
         }
         if ((bVar4 == true || frameCtrl.checkPass(0.0f)) || frameCtrl.checkPass(17.0f)) {
-            if (mStickDistance > 0.05f) {
-                if (getDirectionFromShapeAngle() != 1) {
+            if (mStickDistance > 0.05f || ZmCrawlEntering()) { // [zeldamix] TP's Enter
+                if (ZmCrawlEntering() || getDirectionFromShapeAngle() != 1) {
                     frameCtrl.setRate(dVar11);
                     frameCtrl.setLoop(0);
                 } else {
@@ -574,8 +574,8 @@ BOOL daPy_lk_c::procCrawlAutoMove() {
             f32 fVar2 = cM_ssin(shape_angle.y);
             f32 fVar3 = cM_scos(shape_angle.y);
             if (direction == DIR_LEFT && (mProcVar6.m3570 & 4)) {
-                m370C.x += 75.0f * fVar3;
-                m370C.z -= 75.0f * fVar2;
+                m370C.x += 1.5f * 95.0f /* [zeldamix] TP's tunnel size (WW 75) */ * fVar3;
+                m370C.z -= 1.5f * 95.0f /* [zeldamix] TP's tunnel size (WW 75) */ * fVar2;
                 mProcVar2.m34D4 = current.angle.y + 0x4000;
                 if (current.angle.y == shape_angle.y) {
                     m35A0 = 1.0f;
@@ -584,8 +584,8 @@ BOOL daPy_lk_c::procCrawlAutoMove() {
                 }
                 mProcVar0.m34D0 = -1;
             } else if (direction == DIR_RIGHT && (mProcVar6.m3570 & 8)) {
-                m370C.x -= 75.0f * fVar3;
-                m370C.z += 75.0f * fVar2;
+                m370C.x -= 1.5f * 95.0f /* [zeldamix] TP's tunnel size (WW 75) */ * fVar3;
+                m370C.z += 1.5f * 95.0f /* [zeldamix] TP's tunnel size (WW 75) */ * fVar2;
                 mProcVar2.m34D4 = current.angle.y + -0x4000;
                 if (current.angle.y == shape_angle.y) {
                     m35A0 = 1.0f;
@@ -596,8 +596,8 @@ BOOL daPy_lk_c::procCrawlAutoMove() {
             } else if ((mProcVar6.m3570 & 1) && ((shape_angle.y == current.angle.y && direction == DIR_FORWARD) ||
                                                     (shape_angle.y != current.angle.y && direction == DIR_BACKWARD)))
             {
-                m370C.x += 75.0f * cM_ssin(current.angle.y);
-                m370C.z += 75.0f * cM_scos(current.angle.y);
+                m370C.x += 1.5f * 95.0f /* [zeldamix] TP's tunnel size (WW 75) */ * cM_ssin(current.angle.y);
+                m370C.z += 1.5f * 95.0f /* [zeldamix] TP's tunnel size (WW 75) */ * cM_scos(current.angle.y);
                 mProcVar2.m34D4 = shape_angle.y;
                 m35A0 = 0.0f;
                 mProcVar0.m34D0 = -1;
@@ -605,8 +605,8 @@ BOOL daPy_lk_c::procCrawlAutoMove() {
                         (shape_angle.y != current.angle.y && direction == DIR_FORWARD))
             {
                 current.angle.y += 0x8000;
-                m370C.x -= 75.0f * cM_ssin(current.angle.y);
-                m370C.z -= 75.0f * cM_scos(current.angle.y);
+                m370C.x -= 1.5f * 95.0f /* [zeldamix] TP's tunnel size (WW 75) */ * cM_ssin(current.angle.y);
+                m370C.z -= 1.5f * 95.0f /* [zeldamix] TP's tunnel size (WW 75) */ * cM_scos(current.angle.y);
                 mProcVar2.m34D4 = shape_angle.y;
                 m35A0 = 0.0f;
                 mProcVar0.m34D0 = -1;

@@ -477,6 +477,9 @@ void DevScanHookshotSurfaces() {
   // area exits (GetExitId), one line each
   static const bool kExit =
       kDevHsScanOn && std::getenv("ZM_DEV_HSSCAN")[0] == '7';
+  // TP's crawl holes (wall code 6: daAlink's "Enter"), one line each
+  static const bool kCrawl =
+      kDevHsScanOn && std::getenv("ZM_DEV_HSSCAN")[0] == '8';
   // rooms loaded (frame 120 was too early: empty)
   if (!kDevHsScanOn || g_execute_frames != 300) {
     return;
@@ -535,6 +538,10 @@ void DevScanHookshotSurfaces() {
         if (bg.GetExitId(pi) == 0x3F) {
           continue;
         }
+      } else if (kCrawl) {
+        if (base->GetWallCode(pi) != 6) {
+          continue;
+        }
       } else if (kSnow) {
         // TP getSlidePolygon: light snow slides above the climb angle (27), all
         // ground above 50
@@ -553,6 +560,19 @@ void DevScanHookshotSurfaces() {
       // ceiling / wall / floor
       const int kind =
           pla.mNormal.y < -0.5f ? 0 : (pla.mNormal.y > 0.5f ? 2 : 1);
+      if (kCrawl) {
+        ::zm::Dev(
+            "crawl hole tri ({:.0f}, {:.0f}, {:.0f}) normal ({:.2f}, {:.2f}, {:.2f}) faces {:.0f} deg",
+            (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
+            (a.z + b.z + c.z) / 3.0f, pla.mNormal.x, pla.mNormal.y,
+            pla.mNormal.z,
+            static_cast<f32>(cM_atan2s(pla.mNormal.x, pla.mNormal.z)) *
+                (180.0f / 32768.0f));
+        ::zm::Dev(
+            "crawl hole tri corners ({:.0f}, {:.0f}, {:.0f}) ({:.0f}, {:.0f}, {:.0f}) ({:.0f}, {:.0f}, {:.0f}) Link passes {}",
+            a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z,
+            static_cast<int>(base->GetPolyLinkThrough(t)));
+      }
       if (kExit) {
         ::zm::Dev("exit tri ({:.0f}, {:.0f}, {:.0f}) exit {:#x}",
                   (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,

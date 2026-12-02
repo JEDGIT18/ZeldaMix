@@ -2276,6 +2276,8 @@ bool WwBodyExecute(daAlink_c* alink) {
   ww::ZmPushpullKeep(g_body);  // TP's turning switches keep his push going
   // TP took his sword (Talo, day 3): not in his hand (sword_taken_away.inc)
   ww::ZmSwordTaken(g_body);
+  // TP's crawl holes: no wall collision at a hole's mouth (crawl_holes.inc)
+  ww::ZmCrawlHoleCollision(g_body);
   g_body->execute();
   WwSwordAtType(g_body);  // TP's Master Sword hit type
   DevStallEnd();

@@ -41,6 +41,56 @@ ROOT = os.path.join(
 # line 1282), and re-wrapping a rule's text by hand could change what it does.
 # pylint: disable=line-too-long
 RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
+    # TP's crawl holes: an invisible wall (wall code 6) closes every hole's
+    # mouth; it marks the hole for TP Link's "Enter" and is no wall to a
+    # crawler (d_a_alink_crawl.inc getCrawlMoveVec, changeCrawlAutoMoveProc).
+    # WW's crawl, the same code without that, stopped at it (user 2026-12-01)
+    (
+        r"(int daPy_lk_c::getCrawlMoveVec\(cXyz\* param_0, cXyz\* param_1, cXyz\* param_2\) \{\r?\n    mLinkLinChk\.Set\(param_0, param_1, this\);\r?\n    if \(dComIfG_Bgsp\(\)->LineCross\(&mLinkLinChk\))\) \{",
+        r"\1 && dComIfG_Bgsp()->GetWallCode(mLinkLinChk) != 6) { // [zeldamix] TP's crawl-hole mouth is no wall to a crawler",
+        "crawl through TP's hole mouths",
+        "d_a_player_crawl.inc",
+    ),
+    (
+        r"(    mLinkLinChk\.Set\(param_1, &sp70, this\);\r?\n    if \(!dComIfG_Bgsp\(\)->LineCross\(&mLinkLinChk\))\) \{",
+        r"\1 || dComIfG_Bgsp()->GetWallCode(mLinkLinChk) == 6) { // [zeldamix] TP's crawl-hole mouth is no wall to a crawler",
+        "crawl turns past TP's hole mouths",
+        "d_a_player_crawl.inc",
+    ),
+    # TP's crawl tunnels are wider than WW's: TP takes two facing walls 70 to
+    # 95 apart for a tunnel (WW 60 to 75), probes 95 ahead and 55 to the side
+    # at a bend (WW 75 and 50) and steps 1.5 * 95 round one (WW 75); with WW's
+    # sizes he saw no tunnel and stopped at the first bend
+    (
+        r"m370C\.([xz]) ([+-])= 75\.0f \*",
+        r"m370C.\1 \2= 1.5f * 95.0f /* [zeldamix] TP's tunnel size (WW 75) */ *",
+        "crawl bend step of TP's tunnels",
+        "d_a_player_crawl.inc",
+    ),
+    (
+        r"\(75\.0f \* temp_f(\d+)\)",
+        r"(95.0f /* [zeldamix] TP's tunnel size (WW 75) */ * temp_f\1)",
+        "crawl probes of TP's tunnels",
+        "d_a_player_crawl.inc",
+    ),
+    (
+        r"\(50\.0f \* temp_f(\d+)\)",
+        r"(55.0f /* [zeldamix] TP's tunnel size (WW 50) */ * temp_f\1)",
+        "crawl side probes of TP's tunnels",
+        "d_a_player_crawl.inc",
+    ),
+    (
+        r"\(\*plane->GetNP\(\) \* 75\.0f\);",
+        r"(*plane->GetNP() * 95.0f /* [zeldamix] TP's tunnel size (WW 75) */);",
+        "crawl far wall probe of TP's tunnels",
+        "d_a_player_crawl.inc",
+    ),
+    (
+        r"temp_f31 < SQUARE\(75\.0f\) && temp_f31 > SQUARE\(60\.0f\)\) \{",
+        r"temp_f31 < SQUARE(95.0f) && temp_f31 > SQUARE(70.0f)) { // [zeldamix] TP's tunnel widths (WW 60 to 75)",
+        "crawl tunnel widths of TP",
+        "d_a_player_crawl.inc",
+    ),
     # TP items whose poses borrow the Grappling Hook's throw animations (Fishing
     # Rod cast, Ball and Chain): WW's "rope ready" check then runs with no hook
     # actor and read its parameter through a null pointer (crash when a cast
@@ -2089,6 +2139,38 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         r"(            if \(ZmGoroncatchCheck\(this\)\) return true;[^\r\n]*)(\r?\n)(?!\s+if \(ZmHorseCheck)",
         r"\1\2            if (ZmHorseCheck(this)) return true; // [zeldamix] TP's Epona: A gets on\2",
         "epona get on",
+    ),
+    # TP's crawl holes (crawl_holes.inc): "Enter" at a hole's mouth, A starts
+    # WW's crawl into it; until he is inside, that crawl goes on as with R held
+    # and the stick ahead (TP's forced first steps, procCrawlMoveInit)
+    (
+        r"(            if \(ZmHorseCheck\(this\)\) return true;[^\r\n]*)(\r?\n)(?!\s+if \(ZmCrawlHoleCheck)",
+        r"\1\2            if (ZmCrawlHoleCheck(this)) return true; // [zeldamix] TP's crawl holes: A enters\2",
+        "crawl hole enter",
+    ),
+    (
+        r"    if \(!spActionButton\(\) \|\| checkCrawlWaterIn\(\)\) \{",
+        r"    if ((!spActionButton() && !ZmCrawlEntering()) || checkCrawlWaterIn()) { // [zeldamix] TP's Enter",
+        "crawl hole enter: start without R",
+        "d_a_player_crawl.inc",
+    ),
+    (
+        r"    \} else if \(mStickDistance > 0\.05f &&(\r?\n               \(\(mFrameCtrlUnder\[UNDER_MOVE0_e\]\.getRate\(\) < 0\.01f\) \|\|)",
+        r"    } else if ((mStickDistance > 0.05f || ZmCrawlEntering()) && // [zeldamix] TP's Enter\1",
+        "crawl hole enter: start moving without the stick",
+        "d_a_player_crawl.inc",
+    ),
+    (
+        r"    if \(\(bVar5 != false && !spActionButton\(\)\) \|\|",
+        r"    if ((bVar5 != false && !spActionButton() && !ZmCrawlEntering() /* [zeldamix] TP's Enter */) ||",
+        "crawl hole enter: move without R",
+        "d_a_player_crawl.inc",
+    ),
+    (
+        r"            if \(mStickDistance > 0\.05f\) \{(\r?\n)                if \(getDirectionFromShapeAngle\(\) != 1\) \{",
+        r"            if (mStickDistance > 0.05f || ZmCrawlEntering()) { // [zeldamix] TP's Enter\1                if (ZmCrawlEntering() || getDirectionFromShapeAngle() != 1) {",
+        "crawl hole enter: move without the stick",
+        "d_a_player_crawl.inc",
     ),
     # TP's freezing (freeze_and_burn.inc): its own frozen proc, TP's freezing
     # ice checked before WW's damage, TP's ice blows freeze him; TP's fire blows
