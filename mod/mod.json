@@ -2,6 +2,5 @@
   "id": "com.zeldamix.wwlink",
   "name": "ZeldaMix: Wind Waker Link",
   "version": "0.1.0",
-  "author": "joshuaedrakes",
   "description": "Play Twilight Princess as Wind Waker Link: his HD model and his own moveset, from zeldaret/tww's player code and your own Wind Waker HD dump. Needs your Wind Waker HD (Wii U, USA/EUR, v0) folder, set in this mod's settings."
 }
