@@ -34,6 +34,26 @@ what changes in play, and what to do when something goes wrong.
   from source needs much more: about 3.5 GB for Dusklight's build folder and about 240 MB for
   the mod's.
 
+### Optional add-ons
+
+None of these is needed to play and none is bundled with ZeldaMix. They are other people's
+mods, each under CC BY-NC-ND 4.0: download each from its own page.
+
+| Add-on | What it adds | Download | Where it goes (in the data folder, section 2) |
+| --- | --- | --- | --- |
+| Blue Tunic, by rs9f | a blue tunic while the Zora Armor is worn | <https://gamebanana.com/mods/523301> (`blue_tunic_427bb.zip`) | `mod_data\com.zeldamix.wwlink\packs\zora\` |
+| Link with red clothes, by Fangal_Airbag | red clothes while the Magic Armor is worn | <https://gamebanana.com/mods/248071> (`red_link_b864a.zip`) | `mod_data\com.zeldamix.wwlink\packs\magic\` |
+| Vacation Link, by BigSharkZ | bare chest and shorts for sumo | <https://gamebanana.com/mods/250751> (`vacation_link.zip`) | `mod_data\com.zeldamix.wwlink\packs\sumo\` |
+| Dusklight HD, by TIREDnONFIRE | HD textures for Twilight Princess's world, characters and HUD | <https://gamebanana.com/mods/722358> | `texture_replacements\` |
+
+- **The three outfit packs** are Wind Waker mods that ZeldaMix converts: unzip each into its
+  folder (it may sit at any depth inside it) and start the game. Without a pack, Link wears
+  his own clothes there. Checksums and licences are in [CREDITS.md](../CREDITS.md).
+- **Dusklight HD** is a texture pack for Dusklight itself, not for ZeldaMix: Dusklight loads
+  every `.dds` and `.png` under `texture_replacements`. It does not change Wind Waker Link.
+  Version 1.50 was used with ZeldaMix (about 3.8 GB unpacked). Leave out its folder
+  `6 - Inactive Alt Textures`: copying it switches those alternative textures on.
+
 ## 2. Install (ready-made build)
 
 Use this section if someone gave you the built mod file, `zeldamix_wwlink.dusk`.
@@ -246,8 +266,8 @@ jars instead; small jars give 4, large ones 8.
   optional packs below.
 
 The packs are other people's Wind Waker mods. ZeldaMix never ships them. Download them
-yourself (links, file names, checksums and licences are in [CREDITS.md](../CREDITS.md)) and
-unzip each one into its folder under the mod's data folder:
+from the pages linked in section 1 ("Optional add-ons"; checksums and licences are in
+[CREDITS.md](../CREDITS.md)) and unzip each one into its folder under the mod's data folder:
 
 | Pack | Folder | Effect |
 | --- | --- | --- |

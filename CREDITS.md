@@ -7,6 +7,9 @@ download, if you have one. Put each one, unzipped, in ZeldaMix's mod data folder
 folder named below (it may sit at any depth inside it).
 ZeldaMix converts it on the next launch. Without a pack, Link keeps his own clothes there.
 
+The setup guide lists all of them with their folders: [docs/SETUP.md](docs/SETUP.md),
+"Optional add-ons".
+
 ### Blue Tunic (Wind Waker Link's Zora Armor)
 
 - **Mod:** [Blue Tunic](https://gamebanana.com/mods/523301) for The Legend of Zelda: The Wind Waker HD
@@ -38,6 +41,17 @@ ZeldaMix converts it on the next launch. Without a pack, Link keeps his own clot
   wears them. Nothing else from the mod is used.
 - **Install:** download `vacation_link.zip` (MD5 `e0612ad37be3e2ecdcfacf51319dd964`) and unzip it into
   `packs/sumo/` (ZeldaMix looks for its `Link.arc`). Without it, Link wrestles in his own clothes.
+
+### Dusklight HD (texture pack for Dusklight)
+
+- **Mod:** [Dusklight HD](https://gamebanana.com/mods/722358), HD textures for The Legend of Zelda:
+  Twilight Princess in Dusklight
+- **Author:** TIREDnONFIRE
+- **License:** [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+- **Use in ZeldaMix:** none of its files are read or converted by ZeldaMix. It is an optional add-on
+  for Dusklight itself, tested alongside ZeldaMix (version 1.50); it does not change Wind Waker Link.
+- **Install:** unpack it into `texture_replacements/` in Dusklight's data folder, without its folder
+  `6 - Inactive Alt Textures`.
 
 ## Upstream projects & tools
 

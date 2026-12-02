@@ -53,7 +53,7 @@ cmake --build build-convert
 
 ZeldaMix supports optional community-made tunic and sumo packs (Blue Tunic for Zora Armor, Link with red clothes for Magic Armor, and Vacation Link for sumo wrestling). None of these packs are bundled with ZeldaMix — download them yourself and unzip each into `<data folder>/mod_data/com.zeldamix.wwlink/packs/<zora|magic|sumo>/`, and ZeldaMix will convert them on the next launch.
 
-See [CREDITS.md](CREDITS.md) for pack links, checksums, licenses, and upstream project attributions.
+[docs/SETUP.md](docs/SETUP.md) ("Optional add-ons") links each pack's download page next to the folder it goes into, together with the optional Dusklight HD texture pack. See [CREDITS.md](CREDITS.md) for checksums, licenses, and upstream project attributions.
 
 ## Source layout
 
