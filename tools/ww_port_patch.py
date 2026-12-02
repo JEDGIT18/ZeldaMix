@@ -41,6 +41,16 @@ ROOT = os.path.join(
 # line 1282), and re-wrapping a rule's text by hand could change what it does.
 # pylint: disable=line-too-long
 RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
+    # TP items whose poses borrow the Grappling Hook's throw animations (Fishing
+    # Rod cast, Ball and Chain): WW's "rope ready" check then runs with no hook
+    # actor and read its parameter through a null pointer (crash when a cast
+    # ended mid-swing, 2026-12-01)
+    (
+        r"(    himo2_class\* rope = \(himo2_class\*\)mActorKeepEquip\.getActor\(\);\n)(    u32 uVar2 = fopAcM_GetParam\(rope\);)",
+        r"\1    if (rope == NULL) return FALSE; // [zeldamix] a TP item's pose, no Grappling Hook out\n\2",
+        "rope ready check without a hook actor",
+        "d_a_player_rope.inc",
+    ),
     # TP's push/pull walls (turning switches, blocks; switch_turn.inc): TP
     # offers "Grab" within 51 of one even when he isn't walking into it; WW's
     # front-wall check gave up without a wall hit

@@ -319,6 +319,11 @@ BOOL daPy_lk_c::procZmFishCast() {
     }
     s_cast_phase = 0;
     ::zm::Dev("rod: cast wait over (last frame: {})", s_cast_why);
+    // a cast that ends mid-swing: drop the Grappling Hook's throw pose, or WW's
+    // next-action check takes him for holding the hook out
+    if (checkRopeAnime()) {
+      resetActAnimeUpper(UPPER_MOVE2_e, 5.0f);
+    }
     return checkNextMode(0);
   }
   a->mProcID = ::daAlink_c::PROC_FISHING_CAST;

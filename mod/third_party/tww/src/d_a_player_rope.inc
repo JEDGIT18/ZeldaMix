@@ -320,6 +320,7 @@ int daPy_lk_c::throwRope() {
 /* 80143C5C-80143DF4       .text checkNextActionRopeReady__9daPy_lk_cFv */
 BOOL daPy_lk_c::checkNextActionRopeReady() {
     himo2_class* rope = (himo2_class*)mActorKeepEquip.getActor();
+    if (rope == NULL) return FALSE; // [zeldamix] a TP item's pose, no Grappling Hook out
     u32 uVar2 = fopAcM_GetParam(rope);
     if (uVar2 == 2) {
         return procRopeReady_init();
