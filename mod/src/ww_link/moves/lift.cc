@@ -87,6 +87,35 @@ void WwLiftFrame(daAlink_c* a) {
                     s_thrown = fpcM_ERROR_PROCESS_ID_e;
   static int s_frames = 0;
   static cXyz s_last;
+  // (TP's camera through a throw: its mode and letterbox, on a change)
+  if (dCamera_c* cam = dCam_getBody()) {
+    static int s_mode = -1;
+    static f32 s_trim = -1.0f;
+    const int mode = static_cast<int>(cam->Mode());
+    const f32 trim = static_cast<f32>(cam->mTrimSize);
+    if (mode != s_mode || trim != s_trim) {
+      dAttention_c* attn = dComIfGp_getAttention();
+      ::zm::Dev(
+          "carry: camera mode {} -> {} trim {} type {} lock {} truth {} status0 {:#x} status1 {:#x} TP proc {:#x} throw flag {}",
+          s_mode, mode, trim, static_cast<int>(cam->mCurType),
+          attn != nullptr && attn->Lockon() ? 1 : 0,
+          attn != nullptr && attn->LockonTruth() ? 1 : 0,
+          static_cast<u32>(::dComIfGp_checkPlayerStatus0(0, 0xFFFFFFFF)),
+          static_cast<u32>(::dComIfGp_checkPlayerStatus1(0, 0xFFFFFFFF)),
+          static_cast<int>(a->mProcID), a->checkGrabThrow() ? 1 : 0);
+      ::zm::Dev(
+          "carry: camera forced {} lock id {} fast {} target {} flg3 {:#x} ironball {}",
+          cam->mForcedMode, static_cast<int>(cam->mLockOnActorID),
+          static_cast<int>(cam->mFastShotState),
+          cam->mpLockonTarget != nullptr
+              ? static_cast<int>(fopAcM_GetName(cam->mpLockonTarget))
+              : -1,
+          static_cast<u32>(a->mNoResetFlg3),
+          a->checkIronBallThrowMode() ? 1 : 0);
+      s_mode = mode;
+      s_trim = trim;
+    }
+  }
   if (a->checkResetFlg0(daPy_py_c::RFLG0_GRAB_THROW) &&
       s_held != fpcM_ERROR_PROCESS_ID_e) {
     s_thrown = s_held;
@@ -392,6 +421,9 @@ void DevCarrySpawn(daAlink_c* link) {
       {"lizalfos", fpcNm_E_DD_e, 0xFFFFFFFF, 0},
       // a Baba Serpent (catch tests, like the Deku Baba's)
       {"hebibaba", fpcNm_E_HB_e, 0xFFFFFFFF, 0},
+      // a cucco (colour 0) and a golden one (colour 3: no slow glide in TP)
+      {"ni", fpcNm_NI_e, 0x00000000, 0},
+      {"goldni", fpcNm_NI_e, 0x00000300, 0},
   };
   f32 dist = 80.0f;
   if (const char* c = std::strchr(s_v, ':')) {

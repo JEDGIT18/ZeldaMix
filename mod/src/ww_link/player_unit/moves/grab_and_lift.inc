@@ -211,8 +211,10 @@ void ZmGrabExecute(daPy_lk_c* link) {
 // B_MGN; everything else TP Link lifts (BUTTON_STATUS_UNK_31,
 // procGrabReadyInit): pots, boxes, barrels, skulls, Deku nuts, cannonballs,
 // Sols (Obj_Carry), rocks (Obj_Stone), bombs, Bomblings, Bombfish, statues,
-// pumpkins... The pick-ups, the catch, the arms carry and the cucco glide are
-// not his yet (user 2026-10-29: liftable objects only) - no prompt for those.
+// pumpkins, cuccos and Ooccoo Jr. (user 2026-12-01)... The pick-ups, the
+// catch and the arms carry are not his yet (user 2026-10-29: liftable
+// objects only) - no prompt for those; nor is TP's glide with a cucco in
+// hand.
 // TP's objects ask TP Link's grab (getGrabActorID): it mirrors his
 // (switch_ball.cc TpGrabMirror). (The Helmasaur helmet and Ordon's cradle
 // stay as before: the helmet's carry is its own, the cradle carries like a TP
@@ -239,10 +241,6 @@ bool ZmWwLiftable(daPy_lk_c* link, fopAc_ac_c* actor) {
   }
   if (name == ::fpcNm_Obj_SmallKey_e || name == ::fpcNm_Obj_Yobikusa_e ||
       name == ::fpcNm_B_MGN_e) {
-    return false;
-  }
-  // (TP's cucco glide: not his yet)
-  if (name == ::fpcNm_NI_e || name == ::fpcNm_NPC_TKJ2_e) {
     return false;
   }
   if (::fopAcM_CheckCarryType(actor, ::fopAcM_CARRY_ITEM) ||
