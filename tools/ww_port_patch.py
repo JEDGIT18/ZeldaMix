@@ -1485,6 +1485,15 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "mCamera.ForceLockOn(mActorKeepGrab.getActor()); // [zeldamix] TP's camera takes the actor",
         "throw lock-on",
     ),
+    # ...but TP's forced lock is its lock-on view (black bars, as L-targeting)
+    # for half a second after every throw (user 2026-12-01). TP Link's own
+    # throw never asks for it: TP's camera frames a throw by his throw flag,
+    # which the mirror sets (grab_and_lift.inc ZmTpGrabThrow)
+    (
+        r"^(\s*)dComIfGp_getCamera\(mCameraInfoIdx\)->mCamera\.ForceLockOn\(mActorKeepGrab\.getActor\(\)\); // \[zeldamix\] TP's camera takes the actor$",
+        r"\1// [zeldamix] no forced camera lock on the thrown actor (TP's lock-on view; TP Link's throw has none)",
+        "no throw lock-on",
+    ),
     # Lift (A at an actor offering carrying): TP Link's rule for "Lift"
     # (grab_and_lift.inc ZmWwLiftable: what TP Link lifts; no prompt for TP's
     # goat catch, pick-ups, insects, call grass, cats)

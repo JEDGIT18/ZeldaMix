@@ -573,7 +573,7 @@ BOOL daPy_lk_c::procGrabThrow() {
         grab_actor->speedF = m_HIO->mGrab.m.field_0x84;
         grab_actor->speed.y = m_HIO->mGrab.m.field_0x88;
         ZmTpGrabThrow(this, grab_actor); // [zeldamix] TP's throw (grab_and_lift.inc)
-        dComIfGp_getCamera(mCameraInfoIdx)->mCamera.ForceLockOn(mActorKeepGrab.getActor()); // [zeldamix] TP's camera takes the actor
+        // [zeldamix] no forced camera lock on the thrown actor (TP's lock-on view; TP Link's throw has none)
         if (ZmGrabStts(grab_actor, fopAcStts_UNK10000_e)) {
             voiceStart(18);
         } else if (fopAcM_GetName(grab_actor) == ::fpcNm_NBOMB_e /* [zeldamix] TP's bomb */ || fopAcM_GetName(grab_actor) == fpcNm_Bomb2_e) {
