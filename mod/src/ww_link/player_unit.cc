@@ -164,6 +164,7 @@ bool ZmCrawlEntering();
 void ZmCuccoJumpInit(daPy_lk_c* link);
 bool ZmCuccoGlideFrame(daPy_lk_c* link);
 void ZmCuccoGlidePre(daPy_lk_c* link);
+bool ZmCuccoInHand(daPy_lk_c* link);
 BOOL ZmFreezeCheck(daPy_lk_c* link);  // freeze_and_burn.inc: TP's freezing ice
 // freeze_and_burn.inc: TP's ice blows
 BOOL ZmFreezeHit(daPy_lk_c* link, int spl);

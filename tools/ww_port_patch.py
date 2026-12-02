@@ -56,6 +56,14 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "cucco glide",
         "d_a_player_main.cpp",
     ),
+    # ... and the cucco stays in his hands: WW lets a load drift up off his
+    # hands while he falls
+    (
+        r"            \} else if \(checkModeFlg\(ModeFlg_MIDAIR\) && speed\.y < 0\.0f\) \{",
+        r"            } else if (checkModeFlg(ModeFlg_MIDAIR) && speed.y < 0.0f && !ZmCuccoInHand(this)) { // [zeldamix] he hangs from a cucco",
+        "cucco stays in his hands",
+        "d_a_player_grab.inc",
+    ),
     # TP's crawl holes: an invisible wall (wall code 6) closes every hole's
     # mouth; it marks the hole for TP Link's "Enter" and is no wall to a
     # crawler (d_a_alink_crawl.inc getCrawlMoveVec, changeCrawlAutoMoveProc).

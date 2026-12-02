@@ -168,7 +168,7 @@ void daPy_lk_c::setGrabItemPos() {
             }
             if (checkNoResetFlg0(daPyFlg0_UNK400)) {
                 m35CC = 0.0f;
-            } else if (checkModeFlg(ModeFlg_MIDAIR) && speed.y < 0.0f) {
+            } else if (checkModeFlg(ModeFlg_MIDAIR) && speed.y < 0.0f && !ZmCuccoInHand(this)) { // [zeldamix] he hangs from a cucco
                 m35CC -= 0.2f * speed.y;
                 if (m35CC > 40.0f) {
                     m35CC = 40.0f;

@@ -49,6 +49,12 @@ void CuccoEnd(daPy_lk_c* b) {
 }
 }  // namespace
 
+// setGrabItemPos (port rule): a cucco stays in his hands in the air. WW lets a
+// load drift up to 40 off his hands while he falls (a pot dropping with
+// him); he hangs from a cucco, so it floated a head above his hands for the
+// whole glide (user 2026-12-01).
+bool ZmCuccoInHand(daPy_lk_c* b) { return CuccoHeld(b) != nullptr; }
+
 // procAutoJump_init (port rule), after WW's jump speeds: TP's cucco jump.
 void ZmCuccoJumpInit(daPy_lk_c* b) {
   s_cucco_jump = s_cucco_glide = false;
