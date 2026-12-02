@@ -11,6 +11,11 @@ what changes in play, and what to do when something goes wrong.
 ## 1. What you need
 
 - **Windows, 64-bit.** The mod has only been built and tested on Windows (MSVC, D3D12).
+- **No Visual Studio and no compiler, to play.** They are only for building from source
+  (section 3). Dusklight and the mod do use Microsoft's Visual C++ runtime libraries
+  (`msvcp140.dll`, `vcruntime140.dll` and their companions). A run kit carries them next to
+  `dusklight.exe`. Without a kit, install Microsoft's free "Visual C++ Redistributable (x64)"
+  if Windows reports one of those files missing.
 - **Dusklight at commit `34a144a493`** (version 2.0.3 plus two commits). This is the build
   ZeldaMix was built and tested against. The mod hooks Dusklight's game code directly, so a
   different Dusklight version may need a rebuild of the mod (section 3). Whether the
@@ -38,10 +43,14 @@ Dusklight keeps its user files in its **data folder**. On Windows that is, by de
 data folder in Dusklight's settings or start Dusklight with `--user-dir`, use that folder
 wherever this guide says "data folder".
 
-1. Install Dusklight and check that it runs your Twilight Princess image: on its start screen
-   choose **Select Disc Image**, then **Play**. For the tested version, build Dusklight at
-   commit `34a144a493` (section 3, step 1); Dusklight's own install guide is at
-   <https://twilitrealm.dev/install/>. Close Dusklight again.
+1. Get Dusklight and check that it runs your Twilight Princess image: on its start screen
+   choose **Select Disc Image**, then **Play**. Close Dusklight again. Where Dusklight comes
+   from:
+   - **A ZeldaMix run kit:** start `dusklight\dusklight.exe` from the kit. It is the tested
+     build and needs nothing installed.
+   - **Otherwise:** Dusklight's own install guide is at <https://twilitrealm.dev/install/>
+     (an official release was not tested with this mod file), or build the tested commit
+     yourself (section 3, step 1; that needs Visual Studio).
 2. Copy `zeldamix_wwlink.dusk` into the `mods` folder inside the data folder:
    `%APPDATA%\TwilitRealm\Dusklight\mods\`. Create the folder if it is missing.
 3. Start Dusklight and open **Mods** (a button on the start screen, or the **Mods** tab of
