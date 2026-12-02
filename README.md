@@ -25,17 +25,38 @@ This page covers setting it up and playing it. The full guide, with every step a
 
 ## Required packs
 
-Four mods by other people complete ZeldaMix. It does not bundle them (each is under CC BY-NC-ND 4.0): download each from its own page and unpack it into its folder under `data` in the unzipped ZeldaMix folder. The folders are already there, each with a note that names its pack.
+Four mods by other people complete ZeldaMix. It does not bundle them (each is under CC BY-NC-ND 4.0). Download each from its own page and unpack **the whole download** into its folder under `data` in the unzipped ZeldaMix folder. You do not pick out a subfolder: each folder is searched at any depth for the one file that is used, and everything else in the download is ignored. The folders are already there, each with a note that names its pack.
 
-| Pack | What it is | Download | Where it goes |
+| Pack | Download | Unpack the whole download into | File that is used |
 | --- | --- | --- | --- |
-| Blue Tunic, by rs9f | Wind Waker Link's Zora Armor: a blue tunic | <https://gamebanana.com/mods/523301> (`blue_tunic_427bb.zip`) | `data\mod_data\com.zeldamix.wwlink\packs\zora\` |
-| Link with red clothes, by Fangal_Airbag | Wind Waker Link's Magic Armor: red clothes | <https://gamebanana.com/mods/248071> (`red_link_b864a.zip`) | `data\mod_data\com.zeldamix.wwlink\packs\magic\` |
-| Vacation Link, by BigSharkZ | Wind Waker Link's sumo outfit: bare chest and shorts | <https://gamebanana.com/mods/250751> (`vacation_link.zip`) | `data\mod_data\com.zeldamix.wwlink\packs\sumo\` |
-| Dusklight HD, by TIREDnONFIRE | HD textures for Twilight Princess's world, characters and HUD | <https://gamebanana.com/mods/722358> | `data\texture_replacements\` |
+| **Blue Tunic**, by rs9f. Wind Waker Link's Zora Armor: a blue tunic | <https://gamebanana.com/mods/523301> (`blue_tunic_427bb.zip`) | `data\mod_data\com.zeldamix.wwlink\packs\zora\` | `permanent_3d.pack` (25 MB) |
+| **Link with red clothes**, by Fangal_Airbag. Wind Waker Link's Magic Armor: red clothes | <https://gamebanana.com/mods/248071> (`red_link_b864a.zip`) | `data\mod_data\com.zeldamix.wwlink\packs\magic\` | `permanent_3d.pack` (25 MB) |
+| **Vacation Link**, by BigSharkZ. Wind Waker Link's sumo outfit: bare chest and shorts | <https://gamebanana.com/mods/250751> (`vacation_link.zip`) | `data\mod_data\com.zeldamix.wwlink\packs\sumo\` | `Link.arc` (1.5 MB) |
+| **Dusklight HD**, by TIREDnONFIRE. HD textures for Twilight Princess's world, characters and HUD | <https://gamebanana.com/mods/722358> (version 1.50: two `.7z` archives, unpack both) | `data\texture_replacements\` | every `.dds` and `.png`, in the folders `1` to `4` |
 
-- **Blue Tunic, Link with red clothes and Vacation Link** are Wind Waker mods that ZeldaMix converts on the next launch. A pack may sit at any depth inside its folder.
-- **Dusklight HD** is a texture pack that Dusklight itself loads: every `.dds` and `.png` under `texture_replacements`. Version 1.50 was used with ZeldaMix (about 3.8 GB unpacked). Leave out its folder `6 - Inactive Alt Textures`: copying it switches those alternative textures on.
+With all four unpacked, the `data` folder looks like this:
+
+```text
+data\
+  mod_data\com.zeldamix.wwlink\packs\
+    zora\
+      Blue Tunic\
+        content\Common\Pack\permanent_3d.pack   <- used
+        rules.txt                               (ignored)
+    magic\
+      Pack\permanent_3d.pack                    <- used
+    sumo\
+      Link.arc                                  <- used
+      metadata.txt, preview\                    (ignored)
+  texture_replacements\
+    1 - Characters & Enemies\                   <- used, with all subfolders
+    2 - Environments & Objects\                 <- used
+    3 - Cutscenes & Missions\                   <- used
+    4 - UI & HUD\                               <- used
+```
+
+- **Blue Tunic, Link with red clothes and Vacation Link** are Wind Waker mods that ZeldaMix converts on the next launch. If you would rather copy only the one file, put it anywhere inside the pack's folder.
+- **Dusklight HD** is a texture pack that Dusklight itself loads: every `.dds` and `.png` under `texture_replacements`, at any depth, so an extra folder around the four is fine. Version 1.50 was used with ZeldaMix (about 3.8 GB unpacked). Do **not** copy its folder `6 - Inactive Alt Textures`: copying it switches those alternative textures on.
 
 Checksums, licences and what ZeldaMix uses of each are in [CREDITS.md](CREDITS.md).
 
