@@ -2,14 +2,13 @@
 
 ## Packs (not included)
 
-ZeldaMix never ships game files or other people's mods. These packs are read from your own
-download: the Blue Tunic and Link with red clothes are part of the setup, Vacation Link and Dusklight
-HD are optional. Put each one, unzipped, in ZeldaMix's mod data folder under `packs/`, in the
+ZeldaMix never ships game files or other people's mods. These four packs are part of the setup and are read
+from your own download. Put each of the three outfit packs, unzipped, in ZeldaMix's mod data folder under `packs/`, in the
 folder named below (it may sit at any depth inside it).
 ZeldaMix converts it on the next launch.
 
 The setup guide lists all of them with their folders: [docs/SETUP.md](docs/SETUP.md),
-"Required tunic packs" and "Optional add-ons".
+"Required packs".
 
 ### Blue Tunic (Wind Waker Link's Zora Armor)
 
@@ -41,7 +40,7 @@ The setup guide lists all of them with their folders: [docs/SETUP.md](docs/SETUP
   `linktexbci4` texture): while Twilight Princess dresses Link for sumo (Bo's matches), Wind Waker Link
   wears them. Nothing else from the mod is used.
 - **Install:** download `vacation_link.zip` (MD5 `e0612ad37be3e2ecdcfacf51319dd964`) and unzip it into
-  `packs/sumo/` (ZeldaMix looks for its `Link.arc`). Without it, Link wrestles in his own clothes.
+  `packs/sumo/` (ZeldaMix looks for its `Link.arc`).
 
 ### Dusklight HD (texture pack for Dusklight)
 
@@ -49,7 +48,7 @@ The setup guide lists all of them with their folders: [docs/SETUP.md](docs/SETUP
   Twilight Princess in Dusklight
 - **Author:** TIREDnONFIRE
 - **License:** [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)
-- **Use in ZeldaMix:** none of its files are read or converted by ZeldaMix. It is an optional add-on
+- **Use in ZeldaMix:** none of its files are read or converted by ZeldaMix. It is a texture pack
   for Dusklight itself, tested alongside ZeldaMix (version 1.50); it does not change Wind Waker Link.
 - **Install:** unpack it into `texture_replacements/` in Dusklight's data folder, without its folder
   `6 - Inactive Alt Textures`.
