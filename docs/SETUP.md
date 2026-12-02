@@ -11,11 +11,6 @@ what changes in play, and what to do when something goes wrong.
 ## 1. What you need
 
 - **Windows, 64-bit.** The mod has only been built and tested on Windows (MSVC, D3D12).
-- **No Visual Studio and no compiler, to play.** They are only for building from source
-  (section 3). Dusklight and the mod do use Microsoft's Visual C++ runtime libraries
-  (`msvcp140.dll`, `vcruntime140.dll` and their companions). A run kit carries them next to
-  `dusklight.exe`. Without a kit, install Microsoft's free "Visual C++ Redistributable (x64)"
-  if Windows reports one of those files missing.
 - **Dusklight at commit `34a144a493`** (version 2.0.3 plus two commits). This is the build
   ZeldaMix was built and tested against. The mod hooks Dusklight's game code directly, so a
   different Dusklight version may need a rebuild of the mod (section 3). Whether the
@@ -30,25 +25,35 @@ what changes in play, and what to do when something goes wrong.
     (voices, sound effects, battle music, item fanfares) are read from
     `content/Cafe/US/AudioRes/JAudioRes`, which only the USA dump has. On a EUR dump the
     game is playable, but Wind Waker Link's own sounds are missing.
+- **The two tunic packs**, Blue Tunic and Link with red clothes (below).
 - **Disk space:** about 40 MB for the converted files and 1.5 MB for the mod file. Building
   from source needs much more: about 3.5 GB for Dusklight's build folder and about 240 MB for
   the mod's.
 
+### Required tunic packs
+
+Wind Waker Link's Zora Armor and Magic Armor come from two Wind Waker mods by other people.
+ZeldaMix does not bundle them (each is under CC BY-NC-ND 4.0): download each from its own
+page and unzip it into its folder in the data folder (section 2). Create the folders if they
+are missing. A pack may sit at any depth inside its folder; ZeldaMix converts it on the next
+launch. Checksums and licences are in [CREDITS.md](../CREDITS.md).
+
+| Pack | What it is | Download | Where it goes (in the data folder) |
+| --- | --- | --- | --- |
+| Blue Tunic, by rs9f | Wind Waker Link's Zora Armor: a blue tunic | <https://gamebanana.com/mods/523301> (`blue_tunic_427bb.zip`) | `mod_data\com.zeldamix.wwlink\packs\zora\` |
+| Link with red clothes, by Fangal_Airbag | Wind Waker Link's Magic Armor: red clothes | <https://gamebanana.com/mods/248071> (`red_link_b864a.zip`) | `mod_data\com.zeldamix.wwlink\packs\magic\` |
+
 ### Optional add-ons
 
-None of these is needed to play and none is bundled with ZeldaMix. They are other people's
-mods, each under CC BY-NC-ND 4.0: download each from its own page.
+Not needed to play and not bundled; other people's mods, each under CC BY-NC-ND 4.0.
 
-| Add-on | What it adds | Download | Where it goes (in the data folder, section 2) |
+| Add-on | What it adds | Download | Where it goes (in the data folder) |
 | --- | --- | --- | --- |
-| Blue Tunic, by rs9f | a blue tunic while the Zora Armor is worn | <https://gamebanana.com/mods/523301> (`blue_tunic_427bb.zip`) | `mod_data\com.zeldamix.wwlink\packs\zora\` |
-| Link with red clothes, by Fangal_Airbag | red clothes while the Magic Armor is worn | <https://gamebanana.com/mods/248071> (`red_link_b864a.zip`) | `mod_data\com.zeldamix.wwlink\packs\magic\` |
 | Vacation Link, by BigSharkZ | bare chest and shorts for sumo | <https://gamebanana.com/mods/250751> (`vacation_link.zip`) | `mod_data\com.zeldamix.wwlink\packs\sumo\` |
 | Dusklight HD, by TIREDnONFIRE | HD textures for Twilight Princess's world, characters and HUD | <https://gamebanana.com/mods/722358> | `texture_replacements\` |
 
-- **The three outfit packs** are Wind Waker mods that ZeldaMix converts: unzip each into its
-  folder (it may sit at any depth inside it) and start the game. Without a pack, Link wears
-  his own clothes there. Checksums and licences are in [CREDITS.md](../CREDITS.md).
+- **Vacation Link** is a Wind Waker mod that ZeldaMix converts, like the two tunic packs.
+  Without it, Link wrestles in his own clothes.
 - **Dusklight HD** is a texture pack for Dusklight itself, not for ZeldaMix: Dusklight loads
   every `.dds` and `.png` under `texture_replacements`. It does not change Wind Waker Link.
   Version 1.50 was used with ZeldaMix (about 3.8 GB unpacked). Leave out its folder
@@ -73,14 +78,17 @@ wherever this guide says "data folder".
      yourself (section 3, step 1; that needs Visual Studio).
 2. Copy `zeldamix_wwlink.dusk` into the `mods` folder inside the data folder:
    `%APPDATA%\TwilitRealm\Dusklight\mods\`. Create the folder if it is missing.
-3. Start Dusklight and open **Mods** (a button on the start screen, or the **Mods** tab of
+3. Unzip the two tunic packs into `mod_data\com.zeldamix.wwlink\packs\zora\` and
+   `mod_data\com.zeldamix.wwlink\packs\magic\` in the data folder (section 1, "Required
+   tunic packs").
+4. Start Dusklight and open **Mods** (a button on the start screen, or the **Mods** tab of
    the in-game menu bar).
-4. Select **ZeldaMix: Wind Waker Link** (`com.zeldamix.wwlink`). New mods start enabled: the
+5. Select **ZeldaMix: Wind Waker Link** (`com.zeldamix.wwlink`). New mods start enabled: the
    status should read **Active**. If it reads **Disabled**, press **Enable**.
-5. In the mod's panel, under **Wind Waker HD**, use the folder picker
+6. In the mod's panel, under **Wind Waker HD**, use the folder picker
    **Wind Waker HD folder (code, content, meta)** and choose your extracted Wind Waker HD
    folder (the one that contains `code`, `content` and `meta`).
-6. Start or load a game.
+7. Start or load a game.
 
 ### What happens on first launch
 
@@ -99,12 +107,12 @@ The converted files go to the mod's data folder:
 %APPDATA%\TwilitRealm\Dusklight\mod_data\com.zeldamix.wwlink\
   wwhd_link\      the converted files (models, anims, sound, particle, icons, ...)
     manifest.txt  written last; records the converter version and which packs were found
-  packs\          optional packs you add yourself (section 4)
+  packs\          the tunic packs and the optional sumo pack (section 1)
   dev.log         the mod's trace of this session
 ```
 
 The conversion runs again by itself only when a new mod version changes the converter, or
-when you add or remove an optional pack.
+when you add or remove a pack.
 
 ### How to tell it worked
 
@@ -259,14 +267,15 @@ gliding, magic arrows and the Hurricane Spin use magic. Once you have magic and 
 full, some of the hearts and rupees from grass, pots and enemies drop as Wind Waker magic
 jars instead; small jars give 4, large ones 8.
 
-### Outfits and optional packs
+### Outfits and packs
 
 - Hero's Clothes: his green tunic. Ordon Clothes: Wind Waker's casual clothes.
-- Zora Armor, Magic Armor and sumo: his green tunic and own clothes, unless you add the
-  optional packs below.
+- Zora Armor: the Blue Tunic pack's blue tunic. Magic Armor: the red clothes of the Link
+  with red clothes pack.
+- Sumo: his own clothes, or bare chest and shorts with the optional Vacation Link pack.
 
 The packs are other people's Wind Waker mods. ZeldaMix never ships them. Download them
-from the pages linked in section 1 ("Optional add-ons"; checksums and licences are in
+from the pages linked in section 1 (checksums and licences are in
 [CREDITS.md](../CREDITS.md)) and unzip each one into its folder under the mod's data folder:
 
 | Pack | Folder | Effect |

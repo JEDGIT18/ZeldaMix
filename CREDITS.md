@@ -1,14 +1,15 @@
 # Credits
 
-## Optional packs (not included)
+## Packs (not included)
 
-ZeldaMix never ships game files or other people's mods. These optional packs are read from your own
-download, if you have one. Put each one, unzipped, in ZeldaMix's mod data folder under `packs/`, in the
+ZeldaMix never ships game files or other people's mods. These packs are read from your own
+download: the Blue Tunic and Link with red clothes are part of the setup, Vacation Link and Dusklight
+HD are optional. Put each one, unzipped, in ZeldaMix's mod data folder under `packs/`, in the
 folder named below (it may sit at any depth inside it).
-ZeldaMix converts it on the next launch. Without a pack, Link keeps his own clothes there.
+ZeldaMix converts it on the next launch.
 
 The setup guide lists all of them with their folders: [docs/SETUP.md](docs/SETUP.md),
-"Optional add-ons".
+"Required tunic packs" and "Optional add-ons".
 
 ### Blue Tunic (Wind Waker Link's Zora Armor)
 
