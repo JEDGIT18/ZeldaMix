@@ -4,7 +4,7 @@ ZeldaMix is a native C++ mod for Dusklight that lets you play *The Legend of Zel
 
 ZeldaMix never ships game files, ROMs, or third-party mods. All models, animations, textures, particles, icons, and sounds are converted locally from your own legally obtained game dumps.
 
-This page covers setting it up and playing it. The full guide, with every step, the troubleshooting list and the build from source, is [docs/SETUP.md](docs/SETUP.md).
+This page covers setting it up and playing it. The full guide, with every step and the troubleshooting list, is [docs/SETUP.md](docs/SETUP.md).
 
 ## Highlights
 
@@ -17,22 +17,22 @@ This page covers setting it up and playing it. The full guide, with every step, 
 ## What you need
 
 - **Windows, 64-bit.**
-- **Dusklight**, the PC port of Twilight Princess ([TwilitRealm/dusklight](https://github.com/TwilitRealm/dusklight)), at commit `34a144a493` (v2.0.3 plus two commits). That is the build the mod was made and tested against; the mod hooks Dusklight's game code, so another version may need a rebuild of the mod.
+- **The ZeldaMix download** from this repository's [Releases](../../releases) page: `ZeldaMix_0.1.0_windows_x64.zip`. It is Dusklight, the PC port of Twilight Princess, with ZeldaMix already installed. Nothing has to be built or installed.
 - **Twilight Princess (GameCube, USA)** as a disc image (`.iso` or `.rvz`) dumped from your own disc.
 - **The Wind Waker HD (Wii U, USA v0)**, extracted from your own copy: the folder that holds `code`, `content` and `meta`. A EUR dump converts too, but then Wind Waker Link has no sounds of his own (the sound banks are read from the USA folder `content/Cafe/US/AudioRes/JAudioRes`).
 - **The four packs** below: Blue Tunic, Link with red clothes, Vacation Link and Dusklight HD.
-- About 40 MB of disk space for the converted files.
+- About 150 MB of disk space for the download unpacked, plus about 40 MB for the converted files and 3.8 GB for Dusklight HD.
 
 ## Required packs
 
-Four mods by other people complete ZeldaMix. It does not bundle them (each is under CC BY-NC-ND 4.0): download each from its own page and unpack it into its folder. "Data folder" is Dusklight's, by default `%APPDATA%\TwilitRealm\Dusklight`; create the folders if they are missing.
+Four mods by other people complete ZeldaMix. It does not bundle them (each is under CC BY-NC-ND 4.0): download each from its own page and unpack it into its folder under `data` in the unzipped ZeldaMix folder. The folders are already there, each with a note that names its pack.
 
-| Pack | What it is | Download | Where it goes (in the data folder) |
+| Pack | What it is | Download | Where it goes |
 | --- | --- | --- | --- |
-| Blue Tunic, by rs9f | Wind Waker Link's Zora Armor: a blue tunic | <https://gamebanana.com/mods/523301> (`blue_tunic_427bb.zip`) | `mod_data\com.zeldamix.wwlink\packs\zora\` |
-| Link with red clothes, by Fangal_Airbag | Wind Waker Link's Magic Armor: red clothes | <https://gamebanana.com/mods/248071> (`red_link_b864a.zip`) | `mod_data\com.zeldamix.wwlink\packs\magic\` |
-| Vacation Link, by BigSharkZ | Wind Waker Link's sumo outfit: bare chest and shorts | <https://gamebanana.com/mods/250751> (`vacation_link.zip`) | `mod_data\com.zeldamix.wwlink\packs\sumo\` |
-| Dusklight HD, by TIREDnONFIRE | HD textures for Twilight Princess's world, characters and HUD | <https://gamebanana.com/mods/722358> | `texture_replacements\` |
+| Blue Tunic, by rs9f | Wind Waker Link's Zora Armor: a blue tunic | <https://gamebanana.com/mods/523301> (`blue_tunic_427bb.zip`) | `data\mod_data\com.zeldamix.wwlink\packs\zora\` |
+| Link with red clothes, by Fangal_Airbag | Wind Waker Link's Magic Armor: red clothes | <https://gamebanana.com/mods/248071> (`red_link_b864a.zip`) | `data\mod_data\com.zeldamix.wwlink\packs\magic\` |
+| Vacation Link, by BigSharkZ | Wind Waker Link's sumo outfit: bare chest and shorts | <https://gamebanana.com/mods/250751> (`vacation_link.zip`) | `data\mod_data\com.zeldamix.wwlink\packs\sumo\` |
+| Dusklight HD, by TIREDnONFIRE | HD textures for Twilight Princess's world, characters and HUD | <https://gamebanana.com/mods/722358> | `data\texture_replacements\` |
 
 - **Blue Tunic, Link with red clothes and Vacation Link** are Wind Waker mods that ZeldaMix converts on the next launch. A pack may sit at any depth inside its folder.
 - **Dusklight HD** is a texture pack that Dusklight itself loads: every `.dds` and `.png` under `texture_replacements`. Version 1.50 was used with ZeldaMix (about 3.8 GB unpacked). Leave out its folder `6 - Inactive Alt Textures`: copying it switches those alternative textures on.
@@ -41,18 +41,17 @@ Checksums, licences and what ZeldaMix uses of each are in [CREDITS.md](CREDITS.m
 
 ## Install
 
-For a ready-made mod file, `zeldamix_wwlink.dusk` (to make one yourself, see "Building from Source" below).
+1. Download `ZeldaMix_0.1.0_windows_x64.zip` from the [Releases](../../releases) page and unzip it anywhere. Keep the folder together: `dusklight.exe` finds the mod and its `data` folder beside it.
+2. Unpack the four required packs into their folders under `data` ("Required packs" above).
+3. Start `dusklight.exe`. Choose **Select Disc Image** and pick your Twilight Princess image.
+4. Open **Mods** and select **ZeldaMix: Wind Waker Link**; its status should read **Active**. In its panel, under **Wind Waker HD**, set **Wind Waker HD folder (code, content, meta)** to your extracted Wind Waker HD folder.
+5. Press **Play** and start or load a game. The first time, you see "Preparing Wind Waker Link from your Wind Waker HD files (first launch only)..." while Twilight Princess's own Link still plays; when "Wind Waker Link is ready." appears, Wind Waker Link takes over.
 
-1. Get Dusklight and check that it runs your Twilight Princess image: on its start screen choose **Select Disc Image**, then **Play**. Close it again. With a ZeldaMix run kit, start `dusklight\dusklight.exe` from the kit: it is the tested build and needs nothing installed. Otherwise see Dusklight's own install guide, <https://twilitrealm.dev/install/> (an official release was not tested with this mod file).
-2. Copy `zeldamix_wwlink.dusk` into the `mods` folder of Dusklight's data folder: `%APPDATA%\TwilitRealm\Dusklight\mods\`. Create the folder if it is missing.
-3. Unpack the four required packs into their folders in the data folder ("Required packs" above): the three outfit packs under `mod_data\com.zeldamix.wwlink\packs\`, Dusklight HD into `texture_replacements\`.
-4. Start Dusklight and open **Mods**. Select **ZeldaMix: Wind Waker Link**; its status should read **Active** (if it reads **Disabled**, press **Enable**).
-5. In the mod's panel, under **Wind Waker HD**, set **Wind Waker HD folder (code, content, meta)** to your extracted Wind Waker HD folder.
-6. Start or load a game. The first time, you see "Preparing Wind Waker Link from your Wind Waker HD files (first launch only)..." while Twilight Princess's own Link still plays; when "Wind Waker Link is ready." appears, Wind Waker Link takes over.
-
-The converted files go to `mod_data\com.zeldamix.wwlink\wwhd_link\` in the data folder. The conversion runs again only when a new mod version changes the converter or when you add or remove a pack; to force it (for example after switching to another Wind Waker HD dump), delete that `wwhd_link` folder.
+Settings, saves and the converted files stay in the `data` folder of the download (the converted files in `data\mod_data\com.zeldamix.wwlink\wwhd_link\`). The conversion runs again only when a new mod version changes the converter or when you add or remove a pack; to force it (for example after switching to another Wind Waker HD dump), delete that `wwhd_link` folder.
 
 To turn the mod off, press **Disable** in **Mods** and restart Dusklight. Saves made with the mod still load without it.
+
+**Already have Dusklight?** The release also offers the mod file alone, `zeldamix_wwlink.dusk`: copy it into the `mods` folder of your Dusklight data folder (by default `%APPDATA%\TwilitRealm\Dusklight\mods`), and put the packs under that data folder instead. The mod was made against Dusklight commit `34a144a493` (v2.0.3 plus two commits); other versions are untested.
 
 ## Playing
 
@@ -70,28 +69,6 @@ Button names are Dusklight's GameCube names; your keyboard or controller mapping
 **Known gaps:** nothing in a normal playthrough gives the Telescope, the Grappling Hook or the Hero's Charm yet (they work, through a developer switch only); magic stays at 16 points; 15 of his rarer voice lines are silent; in canoe rides Twilight Princess Link is shown.
 
 Outfits, Epona, the wolf, what the save holds, and what to do when something goes wrong are in [docs/SETUP.md](docs/SETUP.md).
-
-## Building from Source
-
-You need Windows x64, Visual Studio with the C++ tools (MSVC `cl`; `clang-cl` is untested), CMake 3.25+, Ninja, and a built Dusklight checkout that provides `dusklight_imports.lib`.
-
-The mod lives in `mod/` (`mod/CMakeLists.txt`) and builds against Dusklight's `sdk/` using `add_mod(zeldamix_wwlink ...)`. `zeldaret/tww`'s player sources are already vendored in `mod/third_party/tww/`.
-
-Run this in an x64 Native Tools Command Prompt for Visual Studio, from the repository root, with the built Dusklight checkout in a folder named `dusklight` next to this repository:
-
-```bat
-cmake -S mod -B build/mod -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL
-cmake --build build/mod
-```
-
-If Dusklight is somewhere else, add `-DDUSK_DIR=C:/path/to/dusklight -DDUSK_GAME_EXE=C:/path/to/dusklight/build/windows-msvc-relwithdebinfo/dusklight_imports.lib` to the first command. The package comes out as `build/mod/mods/zeldamix_wwlink.dusk`. [docs/SETUP.md](docs/SETUP.md) has the full steps, including building Dusklight.
-
-For asset-converter development without launching Dusklight, a standalone CLI harness is also provided in `tools/convert_cli/`:
-
-```powershell
-cmake -S tools/convert_cli -B build-convert -G Ninja
-cmake --build build-convert
-```
 
 ## Source layout
 
@@ -166,7 +143,9 @@ actors, menus or sounds that must answer to Wind Waker Link. `wwhd_converter/`
 turns the player's Wind Waker HD dump into files TP's engine can load, on
 first launch, into the mod's data folder.
 
-## Code Style
+## Development
+
+Playing needs none of this. To change the mod, [docs/SETUP.md](docs/SETUP.md) (section 3) has the build from source; the layout of the source is above.
 
 ZeldaMix's own C++ and Python follow the Google style guides. The exceptions, the lint settings, and how to check a change are in [docs/STYLE.md](docs/STYLE.md); names and files renamed by the style work are listed in [docs/RENAMES.tsv](docs/RENAMES.tsv).
 

@@ -5,16 +5,17 @@ native C++ mod for [Dusklight](https://github.com/TwilitRealm/dusklight), the PC
 Twilight Princess. On first launch it converts Link's model, animations, sounds and effects
 from your own *Wind Waker HD* files. The mod ships no game files: you bring both games.
 
-This guide covers what you need, how to install a ready-made build, how to build it yourself,
+This guide covers what you need, how to install the download, how to build it yourself,
 what changes in play, and what to do when something goes wrong.
 
 ## 1. What you need
 
 - **Windows, 64-bit.** The mod has only been built and tested on Windows (MSVC, D3D12).
-- **Dusklight at commit `34a144a493`** (version 2.0.3 plus two commits). This is the build
-  ZeldaMix was built and tested against. The mod hooks Dusklight's game code directly, so a
-  different Dusklight version may need a rebuild of the mod (section 3). Whether the
-  ready-made mod file works with an official Dusklight release was not tested.
+- **The ZeldaMix download**, `ZeldaMix_0.1.0_windows_x64.zip`, from the repository's Releases
+  page. It is Dusklight with ZeldaMix already installed: nothing has to be built or
+  installed. The Dusklight in it is commit `34a144a493` (version 2.0.3 plus two commits), the
+  build ZeldaMix was made and tested against. The mod hooks Dusklight's game code directly,
+  so with another Dusklight version the mod may need a rebuild (section 3).
 - **Twilight Princess, GameCube, USA**, as a disc image (`.iso` or `.rvz`) dumped from your
   own disc. Dusklight reads it directly.
 - **Wind Waker HD, Wii U, USA, version 0** (title ID `0005000010143500`), extracted from your
@@ -52,36 +53,33 @@ folder (section 2). Create the folders if they are missing. Checksums and licenc
   Leave out its folder `6 - Inactive Alt Textures`: copying it switches those alternative
   textures on.
 
-## 2. Install (ready-made build)
+## 2. Install
 
-Use this section if someone gave you the built mod file, `zeldamix_wwlink.dusk`.
+Dusklight keeps its user files (settings, saves, mods, the mod's files) in its **data
+folder**. In the ZeldaMix download that is the `data` folder next to `dusklight.exe`. This
+guide's "data folder" means that folder.
 
-Dusklight keeps its user files in its **data folder**. On Windows that is, by default,
-`%APPDATA%\TwilitRealm\Dusklight` (paste it into the Explorer address bar). If you moved the
-data folder in Dusklight's settings or start Dusklight with `--user-dir`, use that folder
-wherever this guide says "data folder".
-
-1. Get Dusklight and check that it runs your Twilight Princess image: on its start screen
-   choose **Select Disc Image**, then **Play**. Close Dusklight again. Where Dusklight comes
-   from:
-   - **A ZeldaMix run kit:** start `dusklight\dusklight.exe` from the kit. It is the tested
-     build and needs nothing installed.
-   - **Otherwise:** Dusklight's own install guide is at <https://twilitrealm.dev/install/>
-     (an official release was not tested with this mod file), or build the tested commit
-     yourself (section 3, step 1; that needs Visual Studio).
-2. Copy `zeldamix_wwlink.dusk` into the `mods` folder inside the data folder:
-   `%APPDATA%\TwilitRealm\Dusklight\mods\`. Create the folder if it is missing.
-3. Unpack the four required packs into their folders in the data folder (section 1,
+1. Download `ZeldaMix_0.1.0_windows_x64.zip` from the repository's Releases page and unzip it
+   anywhere. Keep the folder together: `dusklight.exe` finds the mod and `data` beside it.
+2. Unpack the four required packs into their folders in the data folder (section 1,
    "Required packs"): the three outfit packs under
-   `mod_data\com.zeldamix.wwlink\packs\`, Dusklight HD into `texture_replacements\`.
-4. Start Dusklight and open **Mods** (a button on the start screen, or the **Mods** tab of
-   the in-game menu bar).
-5. Select **ZeldaMix: Wind Waker Link** (`com.zeldamix.wwlink`). New mods start enabled: the
-   status should read **Active**. If it reads **Disabled**, press **Enable**.
-6. In the mod's panel, under **Wind Waker HD**, use the folder picker
+   `data\mod_data\com.zeldamix.wwlink\packs\`, Dusklight HD into
+   `data\texture_replacements\`. The folders are already there, each with a note.
+3. Start `dusklight.exe`. On its start screen choose **Select Disc Image** and pick your
+   Twilight Princess image.
+4. Open **Mods** (a button on the start screen, or the **Mods** tab of the in-game menu bar)
+   and select **ZeldaMix: Wind Waker Link** (`com.zeldamix.wwlink`). The status should read
+   **Active**. If it reads **Disabled**, press **Enable**.
+5. In the mod's panel, under **Wind Waker HD**, use the folder picker
    **Wind Waker HD folder (code, content, meta)** and choose your extracted Wind Waker HD
    folder (the one that contains `code`, `content` and `meta`).
-7. Start or load a game.
+6. Press **Play** and start or load a game.
+
+**With your own Dusklight instead of the download:** the release also offers the mod file
+alone, `zeldamix_wwlink.dusk`. Copy it into the `mods` folder of your Dusklight data folder
+(by default `%APPDATA%\TwilitRealm\Dusklight\mods`; create it if it is missing) and put
+the packs under that data folder. Use Dusklight at commit `34a144a493`; other versions,
+official releases included, were not tested with this mod file.
 
 ### What happens on first launch
 
@@ -97,7 +95,7 @@ files were written in a few seconds; your time depends on your disk and processo
 The converted files go to the mod's data folder:
 
 ```text
-%APPDATA%\TwilitRealm\Dusklight\mod_data\com.zeldamix.wwlink\
+data\mod_data\com.zeldamix.wwlink\
   wwhd_link\      the converted files (models, anims, sound, particle, icons, ...)
     manifest.txt  written last; records the converter version and which packs were found
   packs\          the three outfit packs (section 1)
@@ -114,6 +112,8 @@ when you add or remove a pack.
 - `dev.log` contains the line `Link is run by: WW Link`.
 
 ## 3. Build from source
+
+Only needed to change the mod. To play, use the download (section 2).
 
 ### Prerequisites
 
@@ -180,6 +180,13 @@ section 2. Rebuild the mod whenever you update or rebuild Dusklight at another c
 - **Running your build:** `dusklight.exe` takes the disc image as its first argument,
   `--mods <folder>` to use another mods folder, `--user-dir <folder>` for another data folder,
   and `--cvar name=value` to override a setting for one session.
+- **The converter alone:** `tools/convert_cli/` builds the asset converter as a stand-alone
+  program, for work on it without starting Dusklight:
+  `cmake -S tools/convert_cli -B build-convert -G Ninja`, then `cmake --build build-convert`.
+- **The download:** it is Dusklight's build folder reduced to what runs (the program, its
+  libraries, `res/`, `bundled_mods/`), a file `data_location.json` holding
+  `{"version": 1, "mode": "portable"}`, which makes Dusklight use the `data` folder beside
+  it, and the mod package in `data\mods\`.
 
 ## 4. Playing
 
@@ -311,10 +318,12 @@ magic and choices stay in the save and are back when you turn the mod on again.
 
 ## 6. Troubleshooting
 
-All paths are in the data folder (by default `%APPDATA%\TwilitRealm\Dusklight`).
+Paths are in the data folder (`data` in the download) unless they say otherwise.
 
-- **Dusklight's log:** `logs\dusklight-<date>-<time>.log`, one file per session. The mod's
-  lines in it carry its id. In the Mods window, **Logs** shows them too.
+- **Dusklight's log:** `%APPDATA%\TwilitRealm\Dusklight\logs\dusklight-<date>-<time>.log`,
+  one file per session (Dusklight keeps its log and shader cache there even when its data
+  folder is elsewhere). The mod's lines in it carry its id. In the Mods window, **Logs**
+  shows them too.
 - **The mod's trace:** `mod_data\com.zeldamix.wwlink\dev.log`, rewritten every launch and
   readable while the game runs.
 
