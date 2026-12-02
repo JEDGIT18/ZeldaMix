@@ -17,6 +17,7 @@
 #include "d/d_insect.h"             // TP's worm let out of his bottle
 #include "d/actor/d_a_tag_magne.h"  // TP's magnet surfaces (Iron Boots)
 #include "d/actor/d_a_mg_rod.h"     // TP's fishing rod actor (fishing_rod.inc)
+#include "d/actor/d_a_ni.h"         // TP's cucco (cucco_glide.inc)
 #include "d/actor/d_a_spinner.h"    // TP's Spinner (spinner.inc)
 #include "d/actor/d_a_obj_iceleaf.h"  // TP's ice leaf (snowboard.inc)
 #include "d/actor/d_a_horse.h"        // TP's Epona (epona.inc)
@@ -159,6 +160,10 @@ void ZmCrawlHoleCollision(daPy_lk_c* link);
 bool ZmCrawlHoleCheck(daPy_lk_c* link);
 // crawl_holes.inc: that crawl still on its way in (as R held, stick ahead)
 bool ZmCrawlEntering();
+// cucco_glide.inc: TP's cucco jump and glide in WW's ledge jump
+void ZmCuccoJumpInit(daPy_lk_c* link);
+bool ZmCuccoGlideFrame(daPy_lk_c* link);
+void ZmCuccoGlidePre(daPy_lk_c* link);
 BOOL ZmFreezeCheck(daPy_lk_c* link);  // freeze_and_burn.inc: TP's freezing ice
 // freeze_and_burn.inc: TP's ice blows
 BOOL ZmFreezeHit(daPy_lk_c* link, int spl);
@@ -245,6 +250,8 @@ bool ZmMagneBootsButton(daPy_lk_c* link, u16 item_no);
 #include "ww_link/player_unit/tp_world/switch_turn.inc"
 // TP's crawl holes (WW's crawl through their mouths)
 #include "ww_link/player_unit/tp_world/crawl_holes.inc"
+// TP's cucco glide (WW's ledge jump with a cucco in hand)
+#include "ww_link/player_unit/tp_world/cucco_glide.inc"
 // TP's push blocks (lab spawn/trace)
 #include "ww_link/player_unit/tp_world/switch_push_blocks.inc"
 // ledges above WW's reach: a hop and climb

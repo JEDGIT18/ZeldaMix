@@ -2278,6 +2278,7 @@ bool WwBodyExecute(daAlink_c* alink) {
   ww::ZmSwordTaken(g_body);
   // TP's crawl holes: no wall collision at a hole's mouth (crawl_holes.inc)
   ww::ZmCrawlHoleCollision(g_body);
+  ww::ZmCuccoGlidePre(g_body);  // TP's cucco glide ends with the jump
   g_body->execute();
   WwSwordAtType(g_body);  // TP's Master Sword hit type
   DevStallEnd();

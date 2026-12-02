@@ -87,6 +87,20 @@ void WwLiftFrame(daAlink_c* a) {
                     s_thrown = fpcM_ERROR_PROCESS_ID_e;
   static int s_frames = 0;
   static cXyz s_last;
+  // (ZM_DEV_CARRYPOS: Link's place and TP move five times a second - TP Link's
+  // own, or WW Link's copied onto him: the same line for both, to compare a
+  // jump or a glide)
+  static const bool kDevCarryPosOn = std::getenv("ZM_DEV_CARRYPOS") != nullptr;
+  if (kDevCarryPosOn) {
+    static int s_pos_t = 0;
+    if ((s_pos_t++ % 6) == 0) {
+      ::zm::Dev(
+          "carry: Link at ({:.0f}, {:.0f}, {:.0f}) TP proc {:#x} holds {}",
+          a->current.pos.x, a->current.pos.y, a->current.pos.z,
+          static_cast<int>(a->mProcID),
+          a->getGrabActorID() != fpcM_ERROR_PROCESS_ID_e ? 1 : 0);
+    }
+  }
   // (TP's camera through a throw: its mode and letterbox, on a change)
   if (dCamera_c* cam = dCam_getBody()) {
     static int s_mode = -1;

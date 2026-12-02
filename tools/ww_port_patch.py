@@ -41,6 +41,21 @@ ROOT = os.path.join(
 # line 1282), and re-wrapping a rule's text by hand could change what it does.
 # pylint: disable=line-too-long
 RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
+    # TP's cucco glide (cucco_glide.inc): his ledge jump with a cucco in hand
+    # leaves with TP's cucco speeds and glides by TP's rules instead of WW's
+    # speed ahead
+    (
+        r"(    mProcVar0\.m34D0 = -1;\r?\n    mProcVar1\.m34D2 = 3;)(\r?\n)(    return true;)",
+        r"\1\2    ZmCuccoJumpInit(this); // [zeldamix] TP's cucco jump\2\3",
+        "cucco jump",
+        "d_a_player_main.cpp",
+    ),
+    (
+        r"(BOOL daPy_lk_c::procAutoJump\(\) \{\r?\n)    if \(mProcVar0\.m34D0 == 0\) \{",
+        r"\1    if (ZmCuccoGlideFrame(this)) { // [zeldamix] TP's cucco glide: its own speed ahead" + "\n" + r"    } else if (mProcVar0.m34D0 == 0) {",
+        "cucco glide",
+        "d_a_player_main.cpp",
+    ),
     # TP's crawl holes: an invisible wall (wall code 6) closes every hole's
     # mouth; it marks the hole for TP Link's "Enter" and is no wall to a
     # crawler (d_a_alink_crawl.inc getCrawlMoveVec, changeCrawlAutoMoveProc).

@@ -7146,12 +7146,14 @@ BOOL daPy_lk_c::procAutoJump_init() {
     offNoResetFlg0(daPyFlg0_NO_FALL_VOICE);
     mProcVar0.m34D0 = -1;
     mProcVar1.m34D2 = 3;
+    ZmCuccoJumpInit(this); // [zeldamix] TP's cucco jump
     return true;
 }
 
 /* 8011602C-801163D4       .text procAutoJump__9daPy_lk_cFv */
 BOOL daPy_lk_c::procAutoJump() {
-    if (mProcVar0.m34D0 == 0) {
+    if (ZmCuccoGlideFrame(this)) { // [zeldamix] TP's cucco glide: its own speed ahead
+    } else if (mProcVar0.m34D0 == 0) {
         if (mStickDistance > 0.05f && getDirectionFromCurrentAngle() == DIR_BACKWARD) {
             cLib_chaseF(&mNormalSpeed, 0.0f, (m_HIO->mAutoJump.m.field_0x3C * mStickDistance));
         } else if (mStickDistance <= 0.05f) {
